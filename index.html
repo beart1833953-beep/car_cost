@@ -208,7 +208,7 @@
         grid-column: span 2;
       }
       html[data-layout="input-first"] #expense-form .form-presets {
-        grid-column: span 3;
+        grid-column: 1 / -1;
       }
       html[data-layout="input-first"] #dashboard-content {
         order: 2;
@@ -243,7 +243,7 @@
         grid-column: span 2;
       }
       html[data-layout="dashboard-focus"] #expense-form .form-presets {
-        grid-column: span 3;
+        grid-column: 1 / -1;
       }
     }
 
@@ -375,6 +375,22 @@
               <label for="input-date" class="mb-1 block text-xs font-medium themed-muted">日付 <span class="text-rose-500">*</span></label>
               <input id="input-date" type="date" required class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm" />
             </div>
+
+            <!-- Quick Shortcuts (Previous Entry + Preset Amounts) -->
+            <div class="form-presets">
+              <span class="mb-1.5 block text-[11px] font-medium themed-muted">よく使うショートカット</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-repeat-last" type="button" class="themed-accent-soft hidden items-center gap-1 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-85">
+                  <i data-lucide="history" class="h-3.5 w-3.5 shrink-0"></i>
+                  <span id="repeat-last-label">前回: -</span>
+                </button>
+                <button type="button" data-quick-amount="3000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥3,000</button>
+                <button type="button" data-quick-amount="5000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥5,000</button>
+                <button type="button" data-quick-amount="10000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥10,000</button>
+                <button type="button" data-quick-amount="15000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥15,000</button>
+                <button type="button" data-quick-amount="30000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥30,000</button>
+              </div>
+            </div>
             <div>
               <label for="input-vehicle" class="mb-1 block text-xs font-medium themed-muted">車両 <span class="text-rose-500">*</span></label>
               <select id="input-vehicle" required class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm"></select>
@@ -419,18 +435,6 @@
             <div class="form-span-memo">
               <label for="input-memo" class="mb-1 block text-xs font-medium themed-muted">メモ・内容</label>
               <input id="input-memo" type="text" maxlength="80" placeholder="例: レギュラー満タン / オイル交換" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm" />
-            </div>
-
-            <!-- Quick Amount Presets -->
-            <div class="form-presets">
-              <span class="mb-1.5 block text-[11px] font-medium themed-muted">よく使う金額ショートカット</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-quick-amount="3000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥3,000</button>
-                <button type="button" data-quick-amount="5000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥5,000</button>
-                <button type="button" data-quick-amount="10000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥10,000</button>
-                <button type="button" data-quick-amount="15000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥15,000</button>
-                <button type="button" data-quick-amount="30000" class="quick-amt-btn themed-subtle rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80">¥30,000</button>
-              </div>
             </div>
 
             <button type="submit" class="themed-accent-bg flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm transition active:scale-[0.99] sm:py-2.5">
@@ -1911,8 +1915,30 @@
         }).join('');
       }
 
+      function getLastExpense() {
+        if (!state.expenses || state.expenses.length === 0) return null;
+        return state.expenses[0];
+      }
+
+      function renderLastShortcut() {
+        const btn = document.getElementById('btn-repeat-last');
+        const lbl = document.getElementById('repeat-last-label');
+        if (!btn || !lbl) return;
+        const last = getLastExpense();
+        if (!last) {
+          btn.classList.add('hidden');
+          btn.classList.remove('inline-flex');
+          return;
+        }
+        const catName = CATEGORIES[last.category]?.label || last.category;
+        lbl.textContent = `前回: ${catName} ${yen(last.amount)}`;
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+
       function renderAll() {
         applyThemeAndLayout();
+        renderLastShortcut();
         const filtered = getFilteredExpenses();
         renderKPIs(filtered);
         renderMonthlyChart(filtered);
@@ -2093,6 +2119,23 @@
         c.addEventListener('input', updateLiveUnitPrice);
         c.addEventListener('change', updateLiveUnitPrice);
       });
+
+      const btnRepeatLast = document.getElementById('btn-repeat-last');
+      if (btnRepeatLast) {
+        btnRepeatLast.addEventListener('click', () => {
+          const last = getLastExpense();
+          if (!last) return;
+          el.inputCategory.value = last.category;
+          toggleFuelFields();
+          if (last.category === 'fuel' && last.fuelType) {
+            el.inputFuelType.value = last.fuelType;
+          }
+          el.inputAmount.value = last.amount;
+          updateLiveUnitPrice();
+          el.inputAmount.focus();
+          showToast('前回のカテゴリと金額をセットしました');
+        });
+      }
 
       document.querySelectorAll('.quick-amt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
