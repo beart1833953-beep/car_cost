@@ -485,7 +485,7 @@
                 </span>
               </div>
               <p id="kpi-monthly-avg" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-              <p id="kpi-yoy-diff" class="mt-1 truncate text-[11px] font-medium tabular-nums themed-muted">前年同期間比: -</p>
+              <p id="kpi-yoy-diff" class="mt-1 text-[11px] font-medium leading-tight tabular-nums themed-muted">前年同期間比: -</p>
               <div class="mt-1.5">
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="themed-muted">予算比</span>
@@ -1598,13 +1598,21 @@
           const prevAvg = prevTotal / prevMonths;
           if (prevAvg > 0) {
             const diff = ((monthlyAvg - prevAvg) / prevAvg) * 100;
-            const sign = diff > 0 ? '+' : '';
-            el.kpiYoyDiff.textContent = `前年同期間比: ${sign}${diff.toFixed(1)}%`;
-            el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-semibold tabular-nums ' +
-              (diff > 0 ? 'text-rose-500' : diff < 0 ? 'text-emerald-500' : 'themed-muted');
+            const diffAmt = Math.round(monthlyAvg - prevAvg);
+            const pctSign = diff > 0 ? '+' : '';
+            const amtSign = diffAmt > 0 ? '+' : diffAmt < 0 ? '-' : '±';
+            const diffYen = `${amtSign}¥${Math.abs(diffAmt).toLocaleString('ja-JP')}`;
+            el.kpiYoyDiff.textContent = `前年同期間比: ${pctSign}${diff.toFixed(1)}% (${diffYen})`;
+            if (diff < 0) {
+              el.kpiYoyDiff.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold leading-tight tabular-nums text-emerald-600 dark:text-emerald-400';
+            } else if (diff > 0) {
+              el.kpiYoyDiff.className = 'mt-1 text-[11px] font-semibold leading-tight tabular-nums text-rose-500';
+            } else {
+              el.kpiYoyDiff.className = 'mt-1 text-[11px] font-medium leading-tight tabular-nums themed-muted';
+            }
           } else {
             el.kpiYoyDiff.textContent = '前年同期間比: -';
-            el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
+            el.kpiYoyDiff.className = 'mt-1 text-[11px] font-medium leading-tight tabular-nums themed-muted';
           }
         }
 
