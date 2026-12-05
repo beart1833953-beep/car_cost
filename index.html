@@ -297,6 +297,19 @@
   </header>
 
   <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
+    <!-- Storage Restriction Notice (Shown only when localStorage is unavailable) -->
+    <div id="storage-warning-banner" class="mb-4 hidden items-start justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed">
+      <div class="flex items-start gap-2">
+        <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500"></i>
+        <div>
+          <p class="font-bold">一時保存モードで動作中</p>
+          <p class="themed-muted">現在の表示環境（プレビューやローカルファイル直開き）ではブラウザの保存機能が制限されています。GitHub Pages（HTTPS）へ公開して開くと、更新や再起動後もデータが自動保存されます。</p>
+        </div>
+      </div>
+      <button id="close-storage-warning" type="button" class="shrink-0 rounded-lg p-1 themed-muted hover:opacity-75" title="閉じる">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </div>
     <!-- Desktop Page Switcher Tabs -->
     <div class="mb-4 hidden items-center justify-between sm:flex">
       <div class="themed-card inline-flex rounded-xl border p-1 shadow-xs" role="tablist" aria-label="ページ切り替え">
@@ -898,6 +911,15 @@
           <span>CSVファイルを読み込む</span>
           <input id="csv-import-input-mobile" type="file" accept=".csv,text/csv" class="hidden" />
         </label>
+        <button id="btn-export-json" type="button" class="themed-subtle flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold">
+          <i data-lucide="file-json" class="h-4 w-4"></i>
+          <span>丸ごとバックアップ保存 (JSON)</span>
+        </button>
+        <label class="themed-subtle flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold">
+          <i data-lucide="folder-up" class="h-4 w-4"></i>
+          <span>丸ごとバックアップ復元 (JSON)</span>
+          <input id="json-import-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
         <button id="btn-restore-sample" type="button" class="themed-accent-soft flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold">
           <i data-lucide="sparkles" class="h-4 w-4"></i>
           <span>サンプルデータを復元</span>
@@ -1018,31 +1040,63 @@
         };
       }
 
-      function loadState() {
+      const WINDOW_NAME_PREFIX = 'CARCOST_STATE_V1:';
+
+      function checkLocalStorageAvailable() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
-              parsed.prefs = Object.assign(
-                { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
-                parsed.prefs || {}
-              );
-              return parsed;
-            }
-          }
+          const testKey = '__carcost_test__';
+          localStorage.setItem(testKey, '1');
+          localStorage.removeItem(testKey);
+          return true;
         } catch (e) {
-          // Fallback
+          return false;
         }
+      }
+
+      const hasLocalStorage = checkLocalStorageAvailable();
+
+      function normalizeParsedState(parsed) {
+        if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
+          parsed.prefs = Object.assign(
+            { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
+            parsed.prefs || {}
+          );
+          return parsed;
+        }
+        return null;
+      }
+
+      function loadState() {
+        if (hasLocalStorage) {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const norm = normalizeParsedState(JSON.parse(raw));
+              if (norm) return norm;
+            }
+          } catch (e) {}
+        }
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            const raw = window.name.slice(WINDOW_NAME_PREFIX.length);
+            const norm = normalizeParsedState(JSON.parse(raw));
+            if (norm) return norm;
+          }
+        } catch (e) {}
         return createSampleState();
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // Ignore
+        const json = JSON.stringify(state);
+        if (hasLocalStorage) {
+          try {
+            localStorage.setItem(STORAGE_KEY, json);
+            return;
+          } catch (e) {}
         }
+        try {
+          window.name = WINDOW_NAME_PREFIX + json;
+        } catch (e) {}
       }
 
       let state = loadState();
@@ -2262,6 +2316,59 @@
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
+
+      // Storage warning banner & JSON backup handlers
+      const storageWarningBanner = document.getElementById('storage-warning-banner');
+      if (!hasLocalStorage && storageWarningBanner) {
+        storageWarningBanner.classList.remove('hidden');
+        storageWarningBanner.classList.add('flex');
+      }
+      const closeStorageWarning = document.getElementById('close-storage-warning');
+      if (closeStorageWarning && storageWarningBanner) {
+        closeStorageWarning.addEventListener('click', () => {
+          storageWarningBanner.classList.add('hidden');
+          storageWarningBanner.classList.remove('flex');
+        });
+      }
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `carcost_backup_${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSONバックアップを保存しました');
+      });
+
+      document.getElementById('json-import-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const norm = normalizeParsedState(JSON.parse(String(reader.result || '')));
+            if (!norm) {
+              showToast('バックアップファイルの形式が正しくありません');
+              return;
+            }
+            state = norm;
+            saveState();
+            populateVehicleSelects();
+            closeModal(el.dataModal);
+            renderAll();
+            showToast('バックアップを復元しました');
+          } catch (err) {
+            showToast('バックアップの読み込みに失敗しました');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
 
       // Initialize
       el.inputDate.value = getTodayISO();
