@@ -372,6 +372,19 @@
           </button>
         </div>
       </div>
+
+      <!-- One-Touch Category Presets -->
+      <div id="category-preset-row" class="flex w-full flex-wrap items-center gap-1.5 border-t themed-border pt-2.5">
+        <span class="flex items-center gap-1 text-[11px] font-semibold themed-muted">
+          <i data-lucide="bookmark" class="h-3.5 w-3.5"></i>
+          <span>保存済みセット:</span>
+        </span>
+        <div id="category-preset-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-save-cat-preset" type="button" class="themed-accent-soft hidden items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition hover:opacity-80">
+          <i data-lucide="plus" class="h-3 w-3"></i>
+          <span>この選択を記憶</span>
+        </button>
+      </div>
     </section>
 
     <!-- Main Grid -->
@@ -630,21 +643,25 @@
               <span class="text-xs font-medium themed-muted">燃料費合計</span>
               <p id="fuel-kpi-cost" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">¥0</p>
               <p id="fuel-kpi-count" class="mt-1 text-xs themed-muted">0回の給油</p>
+              <div id="fuel-kpi-yoy-cost" class="mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted">前年同期間比: -</div>
             </div>
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
               <span class="text-xs font-medium themed-muted">総給油量</span>
               <p id="fuel-kpi-liters" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">0 L</p>
               <p id="fuel-kpi-avg-liters" class="mt-1 text-xs tabular-nums themed-muted">平均: - L/回</p>
+              <div id="fuel-kpi-yoy-liters" class="mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted">前年同期間比: -</div>
             </div>
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
               <span class="text-xs font-medium themed-muted">平均燃料単価</span>
               <p id="fuel-kpi-unit" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">-</p>
               <p id="fuel-kpi-unit-range" class="mt-1 truncate text-[11px] tabular-nums themed-muted">最安/最高: -</p>
+              <div id="fuel-kpi-yoy-unit" class="mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted">前年同期間比: -</div>
             </div>
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
               <span class="text-xs font-medium themed-muted">月平均燃料費 / 予算比</span>
               <p id="fuel-kpi-monthly" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">¥0</p>
-              <div class="mt-2">
+              <div id="fuel-kpi-yoy-monthly" class="mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted">前年同期間比: -</div>
+              <div class="mt-1.5">
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="themed-muted">燃料予算比</span>
                   <span id="fuel-kpi-budget-pct" class="font-semibold tabular-nums">0%</span>
@@ -999,6 +1016,29 @@
     </div>
   </div>
 
+  <!-- Save Category Preset Modal -->
+  <div id="cat-preset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+    <div class="themed-card w-full max-w-sm rounded-2xl border p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-bold">カテゴリ選択を記憶</h3>
+        <button id="close-cat-preset-modal" type="button" class="rounded-lg p-1 themed-muted hover:opacity-75">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <form id="cat-preset-form" class="space-y-4">
+        <div>
+          <label for="cat-preset-name" class="mb-1 block text-xs font-medium themed-muted">ワンタッチボタンの名前</label>
+          <input id="cat-preset-name" type="text" maxlength="20" placeholder="例: よく使う維持費" required class="themed-input w-full rounded-xl border px-3 py-2 text-base sm:text-sm" />
+          <p id="cat-preset-preview" class="mt-1.5 text-[11px] themed-muted"></p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="cancel-cat-preset-modal" type="button" class="themed-card rounded-xl border px-4 py-2 text-sm font-medium">キャンセル</button>
+          <button type="submit" class="themed-accent-bg rounded-xl px-4 py-2 text-sm font-semibold">記憶する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-20 right-4 z-50 translate-y-4 opacity-0 transition-all duration-200 sm:bottom-5 sm:right-5">
     <div class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
@@ -1053,6 +1093,10 @@
         return {
           budget: 35000,
           fuelBudget: 15000,
+          categoryPresets: [
+            { id: 'cp_running', name: 'ランニング費', categories: ['fuel', 'parking', 'toll'] },
+            { id: 'cp_fixed',   name: '維持固定費',   categories: ['parking', 'insurance', 'inspection', 'tax'] }
+          ],
           prefs: { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
           vehicles: [
             { id: v1, name: 'プリウス (メイン)' },
@@ -1098,6 +1142,10 @@
       function normalizeParsedState(parsed) {
         if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
           parsed.fuelBudget = Number(parsed.fuelBudget) > 0 ? Number(parsed.fuelBudget) : 15000;
+          parsed.categoryPresets = Array.isArray(parsed.categoryPresets) ? parsed.categoryPresets : [
+            { id: 'cp_running', name: 'ランニング費', categories: ['fuel', 'parking', 'toll'] },
+            { id: 'cp_fixed',   name: '維持固定費',   categories: ['parking', 'insurance', 'inspection', 'tax'] }
+          ];
           parsed.prefs = Object.assign(
             { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
             parsed.prefs || {}
@@ -1146,7 +1194,7 @@
       let fuelTrendChartInstance = null;
       let fuelTypeChartInstance = null;
       let toastTimer = null;
-      let selectedCategories = new Set();
+      let selectedCategories = new Set(Array.isArray(state.prefs?.selectedCategories) ? state.prefs.selectedCategories : []);
 
       const el = {
         form: document.getElementById('expense-form'),
@@ -1175,6 +1223,12 @@
         filterCategoryLabel: document.getElementById('filter-category-label'),
         filterCategoryPanel: document.getElementById('filter-category-panel'),
         filterCategoryOptions: document.getElementById('filter-category-options'),
+        categoryPresetChips: document.getElementById('category-preset-chips'),
+        btnSaveCatPreset: document.getElementById('btn-save-cat-preset'),
+        catPresetModal: document.getElementById('cat-preset-modal'),
+        catPresetForm: document.getElementById('cat-preset-form'),
+        catPresetName: document.getElementById('cat-preset-name'),
+        catPresetPreview: document.getElementById('cat-preset-preview'),
         filterFuelType: document.getElementById('filter-fuel-type'),
         searchInput: document.getElementById('search-input'),
         sortSelect: document.getElementById('sort-select'),
@@ -1200,6 +1254,10 @@
         fuelKpiUnit: document.getElementById('fuel-kpi-unit'),
         fuelKpiUnitRange: document.getElementById('fuel-kpi-unit-range'),
         fuelKpiMonthly: document.getElementById('fuel-kpi-monthly'),
+        fuelKpiYoyCost: document.getElementById('fuel-kpi-yoy-cost'),
+        fuelKpiYoyLiters: document.getElementById('fuel-kpi-yoy-liters'),
+        fuelKpiYoyUnit: document.getElementById('fuel-kpi-yoy-unit'),
+        fuelKpiYoyMonthly: document.getElementById('fuel-kpi-yoy-monthly'),
         fuelKpiBudgetPct: document.getElementById('fuel-kpi-budget-pct'),
         fuelKpiBudgetBar: document.getElementById('fuel-kpi-budget-bar'),
         fuelTypeSummary: document.getElementById('fuel-type-summary'),
@@ -1276,6 +1334,61 @@
           saveState();
           renderFuelAnalysis();
         });
+      });
+
+      // Category Preset Chips (One-Touch Recall & Save)
+      el.categoryPresetChips.addEventListener('click', (e) => {
+        const applyBtn = e.target.closest('button[data-apply-preset]');
+        if (applyBtn) {
+          const pid = applyBtn.getAttribute('data-apply-preset');
+          if (pid === '__all__') {
+            selectedCategories.clear();
+          } else {
+            const preset = (state.categoryPresets || []).find(p => p.id === pid);
+            if (!preset) return;
+            selectedCategories = new Set(preset.categories || []);
+          }
+          syncSelectedCategoriesToPrefs();
+          renderCategoryFilterOptions();
+          renderAll();
+          return;
+        }
+        const delBtn = e.target.closest('button[data-del-preset]');
+        if (delBtn) {
+          const pid = delBtn.getAttribute('data-del-preset');
+          state.categoryPresets = (state.categoryPresets || []).filter(p => p.id !== pid);
+          saveState();
+          renderCategoryPresets();
+          showToast('保存済みセットを削除しました');
+        }
+      });
+
+      el.btnSaveCatPreset.addEventListener('click', () => {
+        if (selectedCategories.size === 0) return;
+        const names = [...selectedCategories].map(k => CATEGORIES[k]?.label || k);
+        el.catPresetName.value = '';
+        el.catPresetPreview.textContent = `対象: ${names.join('・')}`;
+        openModal(el.catPresetModal);
+        el.catPresetName.focus();
+      });
+
+      document.getElementById('close-cat-preset-modal').addEventListener('click', () => closeModal(el.catPresetModal));
+      document.getElementById('cancel-cat-preset-modal').addEventListener('click', () => closeModal(el.catPresetModal));
+
+      el.catPresetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.catPresetName.value.trim();
+        if (!name || selectedCategories.size === 0) return;
+        state.categoryPresets = state.categoryPresets || [];
+        state.categoryPresets.push({
+          id: 'cp_' + Date.now(),
+          name,
+          categories: [...selectedCategories]
+        });
+        saveState();
+        closeModal(el.catPresetModal);
+        renderCategoryPresets();
+        showToast(`「${name}」を記憶しました`);
       });
 
       // Desktop Page Switcher
@@ -1430,6 +1543,46 @@
         }
       }
 
+      function isSameSet(setA, arrB) {
+        if (setA.size !== arrB.length) return false;
+        return arrB.every(x => setA.has(x));
+      }
+
+      function renderCategoryPresets() {
+        if (!el.categoryPresetChips) return;
+        const presets = state.categoryPresets || [];
+        const allActive = selectedCategories.size === 0;
+        let html = `
+          <button type="button" data-apply-preset="__all__" class="rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${allActive ? 'themed-accent-bg border-transparent' : 'themed-subtle hover:opacity-80'}">
+            すべて
+          </button>
+        `;
+        html += presets.map(p => {
+          const isAct = isSameSet(selectedCategories, p.categories || []);
+          return `
+            <span class="inline-flex items-center overflow-hidden rounded-lg border ${isAct ? 'themed-accent-bg border-transparent' : 'themed-subtle'}">
+              <button type="button" data-apply-preset="${p.id}" class="px-2.5 py-1 text-[11px] font-semibold transition hover:opacity-85">
+                ${escapeHtml(p.name)}
+              </button>
+              <button type="button" data-del-preset="${p.id}" class="px-1.5 py-1 text-[11px] opacity-70 transition hover:opacity-100" title="削除">×</button>
+            </span>
+          `;
+        }).join('');
+        el.categoryPresetChips.innerHTML = html;
+
+        if (el.btnSaveCatPreset) {
+          const canSave = selectedCategories.size > 0 && !presets.some(p => isSameSet(selectedCategories, p.categories || []));
+          el.btnSaveCatPreset.classList.toggle('hidden', !canSave);
+          el.btnSaveCatPreset.classList.toggle('inline-flex', canSave);
+        }
+      }
+
+      function syncSelectedCategoriesToPrefs() {
+        state.prefs = state.prefs || {};
+        state.prefs.selectedCategories = [...selectedCategories];
+        saveState();
+      }
+
       function renderCategoryFilterOptions() {
         el.filterCategoryOptions.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
           const checked = selectedCategories.has(key) ? 'checked' : '';
@@ -1524,10 +1677,35 @@
         });
       }
 
-      function getPrevYearSamePeriodItems() {
+      function renderYoYBadge(targetEl, curVal, prevVal, prevItems, formatDiffFn) {
+        if (!targetEl) return;
+        if (prevItems === null) {
+          targetEl.textContent = '前年同期間比: 年・月指定で表示';
+          targetEl.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
+          return;
+        }
+        if (prevItems.length === 0 || !(prevVal > 0) || !(curVal >= 0)) {
+          targetEl.textContent = '前年同期間比: 前年データなし';
+          targetEl.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
+          return;
+        }
+        const diffPct = ((curVal - prevVal) / prevVal) * 100;
+        const pctSign = diffPct > 0 ? '+' : '';
+        const diffText = formatDiffFn(curVal - prevVal);
+        targetEl.innerHTML = `<div>前年同期間比: ${diffText}</div><div class="text-[10px] opacity-90">(${pctSign}${diffPct.toFixed(1)}%)</div>`;
+        if (diffPct < 0) {
+          targetEl.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-bold leading-snug tabular-nums text-emerald-600 dark:text-emerald-400';
+        } else if (diffPct > 0) {
+          targetEl.className = 'mt-1 text-[11px] font-semibold leading-snug tabular-nums text-rose-500';
+        } else {
+          targetEl.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
+        }
+      }
+
+      function getPrevYearSamePeriodItems(ignoreCategory) {
         const vFilter = el.filterVehicle.value;
         const pFilter = el.filterPeriod.value;
-        const query = el.searchInput.value.trim().toLowerCase();
+        const query = ignoreCategory ? '' : el.searchInput.value.trim().toLowerCase();
 
         if (pFilter === 'all') return null;
 
@@ -1537,7 +1715,7 @@
 
         return state.expenses.filter(item => {
           if (vFilter !== 'all' && item.vehicleId !== vFilter) return false;
-          if (selectedCategories.size > 0 && !selectedCategories.has(item.category)) return false;
+          if (!ignoreCategory && selectedCategories.size > 0 && !selectedCategories.has(item.category)) return false;
           if (!item.date) return false;
 
           if (pFilter.startsWith('year:')) {
@@ -1938,6 +2116,49 @@
         const fBudget = Math.max(1, Number(state.fuelBudget) || 15000);
         const fPct = Math.round((fuelMonthlyAvg / fBudget) * 100);
         el.fuelKpiMonthly.textContent = yen(fuelMonthlyAvg);
+
+        // Fuel YoY Same-Period Comparison on all 4 cards
+        const prevPeriodItems = getPrevYearSamePeriodItems(true);
+        const prevFuelRecords = prevPeriodItems === null
+          ? null
+          : prevPeriodItems
+              .filter(x => x.category === 'fuel')
+              .filter(x => fTypeFilter === 'all' || (x.fuelType || 'regular') === fTypeFilter);
+
+        const formatYenDiff = (d) => {
+          const rounded = Math.round(d);
+          const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '±';
+          return `${sign}¥${Math.abs(rounded).toLocaleString('ja-JP')}`;
+        };
+        const formatLiterDiff = (d) => {
+          const sign = d > 0 ? '+' : d < 0 ? '-' : '±';
+          return `${sign}${Math.abs(d).toFixed(1)} L`;
+        };
+        const formatUnitDiff = (d) => {
+          const sign = d > 0 ? '+' : d < 0 ? '-' : '±';
+          return `${sign}¥${Math.abs(d).toFixed(1)}/L`;
+        };
+
+        if (prevFuelRecords === null) {
+          renderYoYBadge(el.fuelKpiYoyCost, 0, 0, null, formatYenDiff);
+          renderYoYBadge(el.fuelKpiYoyLiters, 0, 0, null, formatLiterDiff);
+          renderYoYBadge(el.fuelKpiYoyUnit, 0, 0, null, formatUnitDiff);
+          renderYoYBadge(el.fuelKpiYoyMonthly, 0, 0, null, formatYenDiff);
+        } else {
+          const prevCost = prevFuelRecords.reduce((s, x) => s + Number(x.amount || 0), 0);
+          const prevWithLiters = prevFuelRecords.filter(x => Number(x.fuelLiters) > 0);
+          const prevLiters = prevWithLiters.reduce((s, x) => s + Number(x.fuelLiters), 0);
+          const prevCostWithLiters = prevWithLiters.reduce((s, x) => s + Number(x.amount), 0);
+          const prevAvgUnit = prevLiters > 0 ? prevCostWithLiters / prevLiters : 0;
+          const curAvgUnit = totalLiters > 0 ? costWithLiters / totalLiters : 0;
+          const prevFuelMonths = Math.max(1, new Set(prevFuelRecords.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
+          const prevFuelMonthlyAvg = prevCost / prevFuelMonths;
+
+          renderYoYBadge(el.fuelKpiYoyCost, totalCost, prevCost, prevFuelRecords, formatYenDiff);
+          renderYoYBadge(el.fuelKpiYoyLiters, totalLiters, prevLiters, prevWithLiters, formatLiterDiff);
+          renderYoYBadge(el.fuelKpiYoyUnit, curAvgUnit, prevAvgUnit, prevWithLiters, formatUnitDiff);
+          renderYoYBadge(el.fuelKpiYoyMonthly, fuelMonthlyAvg, prevFuelMonthlyAvg, prevFuelRecords, formatYenDiff);
+        }
         el.fuelKpiBudgetPct.textContent = `${fPct}%`;
         el.fuelKpiBudgetBar.style.width = `${Math.min(100, fPct)}%`;
         el.fuelKpiBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
@@ -2181,6 +2402,7 @@
       function renderAll() {
         applyThemeAndLayout();
         populatePeriodSelect();
+        renderCategoryPresets();
         renderLastShortcut();
         const filtered = getFilteredExpenses();
         renderKPIs(filtered);
@@ -2402,12 +2624,14 @@
         } else {
           selectedCategories.delete(cb.value);
         }
+        syncSelectedCategoriesToPrefs();
         updateCategoryFilterLabel();
         renderAll();
       });
 
       document.getElementById('filter-category-clear').addEventListener('click', () => {
         selectedCategories.clear();
+        syncSelectedCategoriesToPrefs();
         renderCategoryFilterOptions();
         renderAll();
       });
