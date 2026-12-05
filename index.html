@@ -628,9 +628,15 @@
           <!-- Fuel Charts -->
           <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
             <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-7">
-              <div class="mb-3">
-                <h3 class="text-sm font-bold">燃料単価と給油量の推移</h3>
-                <p class="text-xs themed-muted">棒グラフ: 給油量 (L) / 折れ線: 単価 (¥/L)</p>
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">燃料単価と給油量の推移</h3>
+                  <p class="text-xs themed-muted">棒グラフ: 給油量 (L) / 折れ線: 単価 (¥/L)</p>
+                </div>
+                <div class="themed-subtle inline-flex rounded-lg border p-0.5" role="group" aria-label="集計単位の切り替え">
+                  <button type="button" data-fuel-granularity="daily" class="fuel-gran-btn rounded-md px-2.5 py-1 text-xs font-semibold transition">日次</button>
+                  <button type="button" data-fuel-granularity="monthly" class="fuel-gran-btn rounded-md px-2.5 py-1 text-xs font-semibold transition">月次</button>
+                </div>
               </div>
               <div class="relative h-64 w-full sm:h-72">
                 <canvas id="fuel-trend-chart"></canvas>
@@ -1017,7 +1023,7 @@
         const v2 = 'v_nbox';
         return {
           budget: 35000,
-          prefs: { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
+          prefs: { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
           vehicles: [
             { id: v1, name: 'プリウス (メイン)' },
             { id: v2, name: 'N-BOX (サブ)' }
@@ -1062,7 +1068,7 @@
       function normalizeParsedState(parsed) {
         if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
           parsed.prefs = Object.assign(
-            { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
+            { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
             parsed.prefs || {}
           );
           return parsed;
@@ -1223,7 +1229,17 @@
           btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
         });
 
-        // Desktop Page Switcher
+        // Fuel Trend Granularity (Daily / Monthly)
+      document.querySelectorAll('.fuel-gran-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.prefs = state.prefs || {};
+          state.prefs.fuelGranularity = btn.getAttribute('data-fuel-granularity');
+          saveState();
+          renderFuelAnalysis();
+        });
+      });
+
+      // Desktop Page Switcher
         document.querySelectorAll('.desktop-page-btn').forEach(btn => {
           const isAct = btn.getAttribute('data-desktop-page') === desktopPage;
           btn.style.backgroundColor = isAct ? 'var(--accent)' : 'transparent';
@@ -1320,6 +1336,47 @@
         el.filterFuelType.innerHTML = `<option value="all">すべての油種</option>${fuelOptionsHtml}`;
       }
 
+      function populatePeriodSelect() {
+        const prevVal = el.filterPeriod.value || 'thisYear';
+        const years = new Set();
+        const months = new Set();
+        state.expenses.forEach(x => {
+          if (!x.date || x.date.length < 7) return;
+          years.add(x.date.slice(0, 4));
+          months.add(x.date.slice(0, 7));
+        });
+
+        const sortedYears = [...years].sort((a, b) => b.localeCompare(a));
+        const sortedMonths = [...months].sort((a, b) => b.localeCompare(a));
+
+        let html = `
+          <option value="all">全期間</option>
+          <option value="thisMonth">今月</option>
+          <option value="last3Months">直近3ヶ月</option>
+          <option value="thisYear">今年</option>
+        `;
+        if (sortedYears.length > 0) {
+          html += `<optgroup label="年別">` +
+            sortedYears.map(y => `<option value="year:${y}">${y}年</option>`).join('') +
+            `</optgroup>`;
+        }
+        if (sortedMonths.length > 0) {
+          html += `<optgroup label="月別">` +
+            sortedMonths.map(ym => {
+              const [y, m] = ym.split('-');
+              return `<option value="month:${ym}">${y}年${Number(m)}月</option>`;
+            }).join('') +
+            `</optgroup>`;
+        }
+
+        el.filterPeriod.innerHTML = html;
+        const validValues = new Set(['all', 'thisMonth', 'last3Months', 'thisYear',
+          ...sortedYears.map(y => `year:${y}`),
+          ...sortedMonths.map(ym => `month:${ym}`)
+        ]);
+        el.filterPeriod.value = validValues.has(prevVal) ? prevVal : 'thisYear';
+      }
+
       function populateVehicleSelects() {
         const currentFilter = el.filterVehicle.value || 'all';
         const currentInput = el.inputVehicle.value;
@@ -1358,14 +1415,22 @@
         return items.filter(item => {
           if (vFilter !== 'all' && item.vehicleId !== vFilter) return false;
           if (pFilter !== 'all') {
-            const d = new Date(item.date + 'T00:00:00');
-            if (isNaN(d.getTime())) return false;
-            if (pFilter === 'thisMonth') {
-              if (d.getFullYear() !== curYear || d.getMonth() !== curMonth) return false;
-            } else if (pFilter === 'last3Months') {
-              if (d < threeMonthsAgo) return false;
-            } else if (pFilter === 'thisYear') {
-              if (d.getFullYear() !== curYear) return false;
+            if (pFilter.startsWith('year:')) {
+              const targetYear = pFilter.slice(5);
+              if (!item.date || !item.date.startsWith(targetYear + '-')) return false;
+            } else if (pFilter.startsWith('month:')) {
+              const targetMonth = pFilter.slice(6);
+              if (!item.date || !item.date.startsWith(targetMonth)) return false;
+            } else {
+              const d = new Date(item.date + 'T00:00:00');
+              if (isNaN(d.getTime())) return false;
+              if (pFilter === 'thisMonth') {
+                if (d.getFullYear() !== curYear || d.getMonth() !== curMonth) return false;
+              } else if (pFilter === 'last3Months') {
+                if (d < threeMonthsAgo) return false;
+              } else if (pFilter === 'thisYear') {
+                if (d.getFullYear() !== curYear) return false;
+              }
             }
           }
           return true;
@@ -1741,13 +1806,55 @@
           el.fuelKpiEfficiencySub.textContent = '距離・給油量2件以上で算出';
         }
 
-        // Chart 1: Fuel Trend (Liters bar + Unit Price line)
+        // Chart 1: Fuel Trend (Daily or Monthly toggle, y1 min = 70% of lowest unit price)
+        const gran = state.prefs?.fuelGranularity || 'daily';
+        document.querySelectorAll('.fuel-gran-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-fuel-granularity') === gran;
+          btn.style.backgroundColor = isAct ? 'var(--accent)' : 'transparent';
+          btn.style.color = isAct ? '#ffffff' : 'var(--text-muted)';
+        });
+
         const tickColor = getCssVar('--chart-tick') || '#64748b';
         const gridColor = getCssVar('--chart-grid') || '#e2e8f0';
         const sortedChrono = [...withLiters].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        const trendLabels = sortedChrono.map(x => (x.date || '').slice(5).replace('-', '/'));
-        const trendLiters = sortedChrono.map(x => Number(x.fuelLiters));
-        const trendUnits = sortedChrono.map(x => Number((Number(x.amount) / Number(x.fuelLiters)).toFixed(1)));
+
+        let trendLabels = [];
+        let trendLiters = [];
+        let trendUnits = [];
+
+        if (gran === 'monthly') {
+          const monthAgg = {};
+          sortedChrono.forEach(x => {
+            const ym = (x.date || '').slice(0, 7);
+            if (!ym) return;
+            if (!monthAgg[ym]) monthAgg[ym] = { liters: 0, cost: 0 };
+            monthAgg[ym].liters += Number(x.fuelLiters);
+            monthAgg[ym].cost += Number(x.amount);
+          });
+          const keys = Object.keys(monthAgg).sort();
+          trendLabels = keys.map(ym => {
+            const [y, m] = ym.split('-');
+            return `${y}/${Number(m)}月`;
+          });
+          trendLiters = keys.map(k => Number(monthAgg[k].liters.toFixed(1)));
+          trendUnits = keys.map(k => Number((monthAgg[k].cost / monthAgg[k].liters).toFixed(1)));
+        } else {
+          const dayAgg = {};
+          sortedChrono.forEach(x => {
+            const d = x.date || '';
+            if (!d) return;
+            if (!dayAgg[d]) dayAgg[d] = { liters: 0, cost: 0 };
+            dayAgg[d].liters += Number(x.fuelLiters);
+            dayAgg[d].cost += Number(x.amount);
+          });
+          const keys = Object.keys(dayAgg).sort();
+          trendLabels = keys.map(d => d.slice(5).replace('-', '/'));
+          trendLiters = keys.map(k => Number(dayAgg[k].liters.toFixed(1)));
+          trendUnits = keys.map(k => Number((dayAgg[k].cost / dayAgg[k].liters).toFixed(1)));
+        }
+
+        const minChartUnit = trendUnits.length > 0 ? Math.min(...trendUnits) : 0;
+        const y1Min = minChartUnit > 0 ? Math.floor(minChartUnit * 0.7) : 0;
 
         const trendCtx = document.getElementById('fuel-trend-chart').getContext('2d');
         if (fuelTrendChartInstance) fuelTrendChartInstance.destroy();
@@ -1758,14 +1865,14 @@
             labels: trendLabels,
             datasets: [
               {
-                label: '給油量 (L)',
+                label: gran === 'monthly' ? '月間給油量 (L)' : '給油量 (L)',
                 data: trendLiters,
                 backgroundColor: 'rgba(245, 158, 11, 0.75)',
                 borderRadius: 4,
                 yAxisID: 'y'
               },
               {
-                label: '単価 (¥/L)',
+                label: gran === 'monthly' ? '月平均単価 (¥/L)' : '単価 (¥/L)',
                 type: 'line',
                 data: trendUnits,
                 borderColor: '#2563eb',
@@ -1794,7 +1901,7 @@
               },
               y1: {
                 position: 'right',
-                beginAtZero: false,
+                min: y1Min,
                 grid: { display: false },
                 ticks: { color: tickColor, callback: v => `¥${v}` }
               }
@@ -1938,6 +2045,7 @@
 
       function renderAll() {
         applyThemeAndLayout();
+        populatePeriodSelect();
         renderLastShortcut();
         const filtered = getFilteredExpenses();
         renderKPIs(filtered);
