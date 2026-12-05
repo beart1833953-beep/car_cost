@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Car計簿 | 車の維持費ダッシュボード</title>
+  <title>くるマネ！ | 車の維持費ダッシュボード</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Car計簿" />
+  <meta name="apple-mobile-web-app-title" content="くるマネ！" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -259,9 +259,9 @@
   <header class="themed-header sticky top-0 z-30 border-b backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
       <div class="flex items-center gap-2.5">
-        <img src="./icon-192.png" alt="Car計簿" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
+        <img src="./icon-192.png" alt="くるマネ！" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
         <div class="min-w-0">
-          <h1 class="truncate text-sm font-bold tracking-tight sm:text-lg">Car計簿</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight sm:text-lg">くるマネ！</h1>
           <p class="hidden text-xs themed-muted sm:block">車の維持費ダッシュボード</p>
         </div>
       </div>
@@ -1143,10 +1143,18 @@
       function normalizeParsedState(parsed) {
         if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
           parsed.fuelBudget = Number(parsed.fuelBudget) > 0 ? Number(parsed.fuelBudget) : 15000;
-          parsed.categoryPresets = Array.isArray(parsed.categoryPresets) ? parsed.categoryPresets : [
+          const rawPresets = Array.isArray(parsed.categoryPresets) ? parsed.categoryPresets : [
             { id: 'cp_running', name: 'ランニング費', categories: ['fuel', 'parking', 'toll'] },
             { id: 'cp_fixed',   name: '維持固定費',   categories: ['parking', 'insurance', 'inspection', 'tax'] }
           ];
+          const seenPresetKeys = new Set();
+          parsed.categoryPresets = rawPresets.filter(p => {
+            if (!p || !p.name || !Array.isArray(p.categories) || p.categories.length === 0) return false;
+            const sig = [...new Set(p.categories)].sort().join(',');
+            if (seenPresetKeys.has(sig)) return false;
+            seenPresetKeys.add(sig);
+            return true;
+          });
           parsed.prefs = Object.assign(
             { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
             parsed.prefs || {}
@@ -1379,16 +1387,31 @@
 
       el.catPresetForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (el.catPresetModal.classList.contains('hidden')) return;
         const name = el.catPresetName.value.trim();
         if (!name || selectedCategories.size === 0) return;
-        state.categoryPresets = state.categoryPresets || [];
-        state.categoryPresets.push({
-          id: 'cp_' + Date.now(),
-          name,
-          categories: [...selectedCategories]
-        });
-        saveState();
+        el.catPresetName.value = '';
         closeModal(el.catPresetModal);
+
+        state.categoryPresets = state.categoryPresets || [];
+        const cats = [...selectedCategories];
+        const existingIdx = state.categoryPresets.findIndex(
+          p => isSameSet(selectedCategories, p.categories || []) || p.name === name
+        );
+        if (existingIdx !== -1) {
+          state.categoryPresets[existingIdx] = {
+            ...state.categoryPresets[existingIdx],
+            name,
+            categories: cats
+          };
+        } else {
+          state.categoryPresets.push({
+            id: 'cp_' + Date.now(),
+            name,
+            categories: cats
+          });
+        }
+        saveState();
         renderCategoryPresets();
         showToast(`「${name}」を記憶しました`);
       });

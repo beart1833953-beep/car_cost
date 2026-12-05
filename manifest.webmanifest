@@ -1,6 +1,6 @@
 {
-  "name": "Car計簿",
-  "short_name": "Car計簿",
+  "name": "くるマネ！",
+  "short_name": "くるマネ！",
   "description": "車の維持費を入力してリアルタイムで集計・可視化するダッシュボードアプリ",
   "start_url": "./",
   "scope": "./",
