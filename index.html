@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>くるマネ！ | 車の維持費ダッシュボード</title>
+  <title>くるマネ！</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="くるマネ！" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1050,7 +1050,8 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'car_maintenance_dashboard_v1';
+      const STORAGE_KEY = 'kurumane_v1';
+      const LEGACY_STORAGE_KEY = 'car_maintenance_dashboard_v1';
 
       const CATEGORIES = {
         fuel:        { label: '給油・充電',       color: '#f59e0b', badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' },
@@ -1125,11 +1126,11 @@
         };
       }
 
-      const WINDOW_NAME_PREFIX = 'CARCOST_STATE_V1:';
+      const WINDOW_NAME_PREFIX = 'KURUMANE_STATE_V1:';
 
       function checkLocalStorageAvailable() {
         try {
-          const testKey = '__carcost_test__';
+          const testKey = '__kurumane_test__';
           localStorage.setItem(testKey, '1');
           localStorage.removeItem(testKey);
           return true;
@@ -1167,7 +1168,7 @@
       function loadState() {
         if (hasLocalStorage) {
           try {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
             if (raw) {
               const norm = normalizeParsedState(JSON.parse(raw));
               if (norm) return norm;
@@ -2496,7 +2497,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `car_maintenance_${getTodayISO()}.csv`;
+        a.download = `kurumane_${getTodayISO()}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2887,7 +2888,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `carcost_backup_${getTodayISO()}.json`;
+        a.download = `kurumane_backup_${getTodayISO()}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

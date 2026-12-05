@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carcost-pwa-v2';
+const CACHE_NAME = 'kurumane-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
