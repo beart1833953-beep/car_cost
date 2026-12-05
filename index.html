@@ -8,17 +8,18 @@
   <meta name="apple-mobile-web-app-title" content="くるマネ！" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#2563eb" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.webmanifest?v=4" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=4" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=4" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Yomogi&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --font-app: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       --bg-page: #f8fafc;
       --bg-card: #ffffff;
       --bg-subtle: #f1f5f9;
@@ -33,6 +34,8 @@
       --chart-grid: #e2e8f0;
       --chart-tick: #64748b;
       --budget-line: #0f172a;
+      --good-text: #059669;
+      --warn-text: #d97706;
     }
 
     html[data-theme="dark"] {
@@ -50,6 +53,8 @@
       --chart-grid: #1f2937;
       --chart-tick: #94a3b8;
       --budget-line: #f8fafc;
+      --good-text: #34d399;
+      --warn-text: #fbbf24;
     }
 
     html[data-theme="sport"] {
@@ -67,6 +72,8 @@
       --chart-grid: #2e2e36;
       --chart-tick: #a1a1aa;
       --budget-line: #fbbf24;
+      --good-text: #34d399;
+      --warn-text: #fbbf24;
     }
 
     html[data-theme="cute"] {
@@ -84,6 +91,29 @@
       --chart-grid: #fbcfe8;
       --chart-tick: #9d687f;
       --budget-line: #be185d;
+      --good-text: #059669;
+      --warn-text: #d97706;
+      --font-app: 'Yomogi', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+    }
+
+    html[data-theme="cute-brown"] {
+      --bg-page: #fdf8f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f7ece4;
+      --bg-header: rgba(253, 248, 244, 0.94);
+      --text-main: #4a352a;
+      --text-muted: #8c6f60;
+      --border-color: #e9d5c9;
+      --accent: #c08465;
+      --accent-hover: #a86d4f;
+      --accent-soft: #f5e6dc;
+      --accent-text: #8c5238;
+      --chart-grid: #e9d5c9;
+      --chart-tick: #8c6f60;
+      --budget-line: #6b4433;
+      --good-text: #059669;
+      --warn-text: #d97706;
+      --font-app: 'Yomogi', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
     }
 
     html[data-theme="eco"] {
@@ -101,10 +131,12 @@
       --chart-grid: #dce3d3;
       --chart-tick: #5c6b60;
       --budget-line: #1c2820;
+      --good-text: #047857;
+      --warn-text: #d97706;
     }
 
     body {
-      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-app);
       background-color: var(--bg-page);
       color: var(--text-main);
       transition: background-color 0.2s ease, color 0.2s ease;
@@ -259,7 +291,7 @@
   <header class="themed-header sticky top-0 z-30 border-b backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
       <div class="flex items-center gap-2.5">
-        <img src="./icon-192.png" alt="くるマネ！" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
+        <img src="./icon-192.png?v=4" alt="くるマネ！" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
         <div class="min-w-0">
           <h1 class="truncate text-sm font-bold tracking-tight sm:text-lg">くるマネ！</h1>
           <p class="hidden text-xs themed-muted sm:block">車の維持費ダッシュボード</p>
@@ -267,11 +299,11 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="btn-install-app" type="button" class="themed-accent-bg inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold shadow-sm transition">
+        <button id="btn-install-app" type="button" class="themed-accent-bg inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold shadow-sm transition">
           <i data-lucide="download-cloud" class="h-4 w-4"></i>
           <span>インストール</span>
         </button>
-        <button id="btn-theme-modal" type="button" class="themed-accent-soft inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition">
+        <button id="btn-theme-modal" type="button" class="themed-accent-soft inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold transition">
           <i data-lucide="palette" class="h-4 w-4"></i>
           <span>テーマ・表示</span>
         </button>
@@ -366,7 +398,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <span class="text-xs themed-muted">燃料予算:</span>
-          <button id="btn-edit-fuel-budget" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-600 transition hover:opacity-80 dark:text-amber-400">
+          <button id="btn-edit-fuel-budget" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-80" style="color: var(--warn-text);">
             <span id="fuel-budget-display" class="tabular-nums">¥15,000</span>
             <i data-lucide="pencil" class="h-3 w-3"></i>
           </button>
@@ -797,7 +829,7 @@
               <span class="h-6 w-6 shrink-0 rounded-full border border-zinc-600 bg-gradient-to-br from-zinc-900 to-red-500"></span>
               <div>
                 <p class="text-xs font-bold">スポーティレッド</p>
-                <p class="text-[10px] themed-muted">カーボン調×レッド</p>
+                <p class="text-[10px] themed-muted">ブラック×レッド</p>
               </div>
             </button>
             <button type="button" data-pick-theme="eco" class="theme-option-btn themed-subtle flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition">
@@ -807,11 +839,18 @@
                 <p class="text-[10px] themed-muted">落ち着いたグリーン</p>
               </div>
             </button>
-            <button type="button" data-pick-theme="cute" class="theme-option-btn themed-subtle col-span-2 flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition">
+            <button type="button" data-pick-theme="cute" class="theme-option-btn themed-subtle flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition">
               <span class="h-6 w-6 shrink-0 rounded-full border border-pink-300 bg-gradient-to-br from-pink-100 to-pink-500"></span>
               <div>
                 <p class="text-xs font-bold">キュートピンク</p>
-                <p class="text-[10px] themed-muted">ふんわり優しい桜・パステルピンク</p>
+                <p class="text-[10px] themed-muted">桜ピンク・手書き風</p>
+              </div>
+            </button>
+            <button type="button" data-pick-theme="cute-brown" class="theme-option-btn themed-subtle flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition">
+              <span class="h-6 w-6 shrink-0 rounded-full border border-amber-300 bg-gradient-to-br from-[#f7ece4] to-[#b87c5c]"></span>
+              <div>
+                <p class="text-xs font-bold">キュートブラウン</p>
+                <p class="text-[10px] themed-muted">淡いカフェ系・手書き風</p>
               </div>
             </button>
           </div>
@@ -955,7 +994,7 @@
         </button>
       </div>
       <p class="mb-4 text-xs leading-relaxed themed-muted">
-        データはブラウザ内に保存されます。CSVでのバックアップや、サンプルデータの復元・消去を行えます。
+        データはブラウザ内に保存されます。CSV・JSONでのバックアップや、全記録の消去を行えます。
       </p>
       <div class="space-y-2.5">
         <button id="btn-export-csv-modal" type="button" class="themed-subtle flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold sm:hidden">
@@ -976,10 +1015,6 @@
           <span>丸ごとバックアップ復元 (JSON)</span>
           <input id="json-import-input" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btn-restore-sample" type="button" class="themed-accent-soft flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold">
-          <i data-lucide="sparkles" class="h-4 w-4"></i>
-          <span>サンプルデータを復元</span>
-        </button>
         <button id="btn-clear-all" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-500">
           <i data-lucide="trash-2" class="h-4 w-4"></i>
           <span>すべての記録を消去</span>
@@ -1054,8 +1089,8 @@
       const LEGACY_STORAGE_KEY = 'car_maintenance_dashboard_v1';
 
       const CATEGORIES = {
-        fuel:        { label: '給油・充電',       color: '#f59e0b', badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' },
-        parking:     { label: '駐車場',               color: '#3b82f6', badgeBg: 'bg-blue-500/15',    badgeText: 'text-blue-600 dark:text-blue-400',   border: 'border-blue-500/30' },
+        fuel:        { label: '給油・充電',       color: '#f59e0b', badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-500', border: 'border-amber-500/30' },
+        parking:     { label: '駐車場',               color: '#3b82f6', badgeBg: 'bg-blue-500/15',    badgeText: 'text-blue-500',   border: 'border-blue-500/30' },
         insurance:   { label: '自動車保険',           color: '#6366f1', badgeBg: 'bg-indigo-500/15',  badgeText: 'text-indigo-500',                    border: 'border-indigo-500/30' },
         inspection:  { label: '車検・法定点検',       color: '#ef4444', badgeBg: 'bg-rose-500/15',    badgeText: 'text-rose-500',                      border: 'border-rose-500/30' },
         tax:         { label: '自動車税・重量税',     color: '#10b981', badgeBg: 'bg-emerald-500/15', badgeText: 'text-emerald-500',                   border: 'border-emerald-500/30' },
@@ -1327,6 +1362,10 @@
 
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.setAttribute('data-layout', layout);
+
+        if (window.Chart) {
+          Chart.defaults.font.family = getCssVar('--font-app') || "'Inter', 'Noto Sans JP', sans-serif";
+        }
 
         document.querySelectorAll('.theme-option-btn').forEach(btn => {
           const active = btn.getAttribute('data-pick-theme') === theme;
@@ -1703,6 +1742,21 @@
         });
       }
 
+      function formatYenDiff(d) {
+        const rounded = Math.round(d);
+        const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '±';
+        return `${sign}¥${Math.abs(rounded).toLocaleString('ja-JP')}`;
+      }
+
+      function updateBudgetBar(pctEl, barEl, value, budgetVal, normalColorClass) {
+        const safeBudget = Math.max(1, Number(budgetVal) || 1);
+        const pct = Math.round((value / safeBudget) * 100);
+        pctEl.textContent = `${pct}%`;
+        barEl.style.width = `${Math.min(100, pct)}%`;
+        barEl.className = 'h-full rounded-full transition-all duration-300 ' +
+          (pct > 100 ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : normalColorClass);
+      }
+
       function renderYoYBadge(targetEl, curVal, prevVal, prevItems, formatDiffFn) {
         if (!targetEl) return;
         if (prevItems === null) {
@@ -1720,7 +1774,7 @@
         const diffText = formatDiffFn(curVal - prevVal);
         targetEl.innerHTML = `<div>前年同期間比: ${diffText}</div><div class="text-[10px] opacity-90">(${pctSign}${diffPct.toFixed(1)}%)</div>`;
         if (diffPct < 0) {
-          targetEl.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-bold leading-snug tabular-nums text-emerald-600 dark:text-emerald-400';
+          targetEl.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-bold leading-snug tabular-nums text-emerald-500';
         } else if (diffPct > 0) {
           targetEl.className = 'mt-1 text-[11px] font-semibold leading-snug tabular-nums text-rose-500';
         } else {
@@ -1790,28 +1844,19 @@
         el.kpiMonthlyAvg.textContent = yen(monthlyAvg);
 
         const prevItems = getPrevYearSamePeriodItems(false);
-        const formatYenDiffOv = (d) => {
-          const rounded = Math.round(d);
-          const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '±';
-          return `${sign}¥${Math.abs(rounded).toLocaleString('ja-JP')}`;
-        };
         if (prevItems === null) {
-          renderYoYBadge(el.kpiTotalYoy, 0, 0, null, formatYenDiffOv);
-          renderYoYBadge(el.kpiYoyDiff, 0, 0, null, formatYenDiffOv);
+          renderYoYBadge(el.kpiTotalYoy, 0, 0, null, formatYenDiff);
+          renderYoYBadge(el.kpiYoyDiff, 0, 0, null, formatYenDiff);
         } else {
           const prevTotal = prevItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
           const prevMonths = Math.max(1, new Set(prevItems.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
           const prevAvg = prevTotal / prevMonths;
-          renderYoYBadge(el.kpiTotalYoy, total, prevTotal, prevItems, formatYenDiffOv);
-          renderYoYBadge(el.kpiYoyDiff, monthlyAvg, prevAvg, prevItems, formatYenDiffOv);
+          renderYoYBadge(el.kpiTotalYoy, total, prevTotal, prevItems, formatYenDiff);
+          renderYoYBadge(el.kpiYoyDiff, monthlyAvg, prevAvg, prevItems, formatYenDiff);
         }
 
         const budget = Math.max(1, Number(state.budget) || 35000);
-        const pct = Math.round((monthlyAvg / budget) * 100);
-        el.kpiBudgetPct.textContent = `${pct}%`;
-        el.kpiBudgetBar.style.width = `${Math.min(100, pct)}%`;
-        el.kpiBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
-          (pct > 100 ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500');
+        updateBudgetBar(el.kpiBudgetPct, el.kpiBudgetBar, monthlyAvg, budget, 'bg-emerald-500');
         el.budgetDisplay.textContent = yen(budget);
 
         const catTotals = {};
@@ -1836,11 +1881,7 @@
         el.kpiFuelTotal.textContent = `${yen(fuelSum)} (${yen(fuelMonthlyAvg)}/月)`;
 
         const fuelBudget = Math.max(1, Number(state.fuelBudget) || 15000);
-        const fuelPct = Math.round((fuelMonthlyAvg / fuelBudget) * 100);
-        el.kpiFuelBudgetPct.textContent = `${fuelPct}%`;
-        el.kpiFuelBudgetBar.style.width = `${Math.min(100, fuelPct)}%`;
-        el.kpiFuelBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
-          (fuelPct > 100 ? 'bg-rose-500' : fuelPct > 80 ? 'bg-amber-500' : 'bg-emerald-500');
+        updateBudgetBar(el.kpiFuelBudgetPct, el.kpiFuelBudgetBar, fuelMonthlyAvg, fuelBudget, 'bg-emerald-500');
         el.fuelBudgetDisplay.textContent = yen(fuelBudget);
       }
 
@@ -2137,11 +2178,6 @@
               .filter(x => x.category === 'fuel')
               .filter(x => fTypeFilter === 'all' || (x.fuelType || 'regular') === fTypeFilter);
 
-        const formatYenDiff = (d) => {
-          const rounded = Math.round(d);
-          const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '±';
-          return `${sign}¥${Math.abs(rounded).toLocaleString('ja-JP')}`;
-        };
         const formatLiterDiff = (d) => {
           const sign = d > 0 ? '+' : d < 0 ? '-' : '±';
           return `${sign}${Math.abs(d).toFixed(1)} L`;
@@ -2171,10 +2207,7 @@
           renderYoYBadge(el.fuelKpiYoyUnit, curAvgUnit, prevAvgUnit, prevWithLiters, formatUnitDiff);
           renderYoYBadge(el.fuelKpiYoyMonthly, fuelMonthlyAvg, prevFuelMonthlyAvg, prevFuelRecords, formatYenDiff);
         }
-        el.fuelKpiBudgetPct.textContent = `${fPct}%`;
-        el.fuelKpiBudgetBar.style.width = `${Math.min(100, fPct)}%`;
-        el.fuelKpiBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
-          (fPct > 100 ? 'bg-rose-500' : fPct > 80 ? 'bg-amber-500' : 'bg-emerald-500');
+        updateBudgetBar(el.fuelKpiBudgetPct, el.fuelKpiBudgetBar, fuelMonthlyAvg, fBudget, 'bg-emerald-500');
 
         // Chart 1: Fuel Trend (Daily or Monthly toggle, y1 min = 70% of lowest unit price)
         const gran = state.prefs?.fuelGranularity || 'daily';
@@ -2417,11 +2450,15 @@
         renderCategoryPresets();
         renderLastShortcut();
         const filtered = getFilteredExpenses();
-        renderKPIs(filtered);
-        renderMonthlyChart(filtered);
-        renderCategoryChart(filtered);
-        renderTable(filtered);
-        renderFuelAnalysis();
+        if (!el.pageOverview.classList.contains('hidden')) {
+          renderKPIs(filtered);
+          renderMonthlyChart(filtered);
+          renderCategoryChart(filtered);
+          renderTable(filtered);
+        }
+        if (!el.pageFuel.classList.contains('hidden')) {
+          renderFuelAnalysis();
+        }
       }
 
       function openModal(modal) {
@@ -2797,16 +2834,6 @@
       // Data Reset Modal
       document.getElementById('btn-data-menu').addEventListener('click', () => openModal(el.dataModal));
       document.getElementById('close-data-modal').addEventListener('click', () => closeModal(el.dataModal));
-      document.getElementById('btn-restore-sample').addEventListener('click', () => {
-        const savedPrefs = state.prefs;
-        state = createSampleState();
-        state.prefs = savedPrefs || state.prefs;
-        saveState();
-        populateVehicleSelects();
-        closeModal(el.dataModal);
-        renderAll();
-        showToast('サンプルデータを復元しました');
-      });
       document.getElementById('btn-clear-all').addEventListener('click', () => {
         state.expenses = [];
         saveState();
@@ -2920,6 +2947,20 @@
           }
         };
         reader.readAsText(file, 'UTF-8');
+      });
+
+      // Close modals on backdrop click or ESC key
+      const allModals = [el.themeModal, el.editModal, el.vehicleModal, el.budgetModal, el.dataModal, el.catPresetModal, installModal];
+      allModals.forEach(modal => {
+        if (!modal) return;
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          allModals.forEach(m => { if (m && !m.classList.contains('hidden')) closeModal(m); });
+        }
       });
 
       // Initialize
