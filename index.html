@@ -69,6 +69,23 @@
       --budget-line: #fbbf24;
     }
 
+    html[data-theme="cute"] {
+      --bg-page: #fff5f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #ffeaf1;
+      --bg-header: rgba(255, 245, 248, 0.94);
+      --text-main: #4a2033;
+      --text-muted: #9d687f;
+      --border-color: #fbcfe8;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --accent-soft: #fce7f3;
+      --accent-text: #be185d;
+      --chart-grid: #fbcfe8;
+      --chart-tick: #9d687f;
+      --budget-line: #be185d;
+    }
+
     html[data-theme="eco"] {
       --bg-page: #f4f6f0;
       --bg-card: #ffffff;
@@ -159,7 +176,6 @@
       opacity: 0.4;
     }
 
-    /* Mobile bottom safe area */
     .pb-safe {
       padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
     }
@@ -167,7 +183,6 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Desktop layout variations */
     @media (min-width: 1024px) {
       html[data-layout="input-first"] #main-grid {
         display: flex;
@@ -187,6 +202,9 @@
         align-items: end;
       }
       html[data-layout="input-first"] #expense-form .form-span-memo {
+        grid-column: span 2;
+      }
+      html[data-layout="input-first"] #expense-form .form-span-fuel {
         grid-column: span 2;
       }
       html[data-layout="input-first"] #expense-form .form-presets {
@@ -221,12 +239,14 @@
       html[data-layout="dashboard-focus"] #expense-form .form-span-memo {
         grid-column: span 2;
       }
+      html[data-layout="dashboard-focus"] #expense-form .form-span-fuel {
+        grid-column: span 2;
+      }
       html[data-layout="dashboard-focus"] #expense-form .form-presets {
         grid-column: span 3;
       }
     }
 
-    /* Mobile tab switching (only applies below sm/md or when mobile tab mode active) */
     @media (max-width: 639px) {
       .mobile-section-hidden {
         display: none !important;
@@ -277,6 +297,21 @@
   </header>
 
   <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
+    <!-- Desktop Page Switcher Tabs -->
+    <div class="mb-4 hidden items-center justify-between sm:flex">
+      <div class="themed-card inline-flex rounded-xl border p-1 shadow-xs" role="tablist" aria-label="ページ切り替え">
+        <button type="button" data-desktop-page="overview" class="desktop-page-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>総合ダッシュボード</span>
+        </button>
+        <button type="button" data-desktop-page="fuel" class="desktop-page-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition">
+          <i data-lucide="fuel" class="h-4 w-4"></i>
+          <span>燃料・単価分析</span>
+        </button>
+      </div>
+      <span class="text-xs themed-muted">給油量と油種を入力すると、燃料分析ページに単価推移が自動反映されます</span>
+    </div>
+
     <!-- Filter Bar -->
     <section id="filter-bar" aria-label="表示フィルター" class="themed-card mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-sm sm:mb-6 sm:p-4">
       <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -342,13 +377,35 @@
                 <input id="input-amount" type="number" inputmode="numeric" min="1" step="1" placeholder="6500" required class="themed-input w-full rounded-xl border py-2.5 pl-7 pr-3 text-base tabular-nums sm:py-2 sm:text-sm" />
               </div>
             </div>
+
+            <!-- Fuel Details Group (Shown when category === 'fuel') -->
+            <div id="fuel-fields-group" class="form-span-fuel themed-subtle space-y-2.5 rounded-xl border p-3">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-1.5 text-xs font-semibold">
+                  <i data-lucide="fuel" class="h-3.5 w-3.5 text-amber-500"></i>
+                  <span>給油・充電の詳細</span>
+                </span>
+                <span id="live-unit-price" class="text-[11px] font-semibold tabular-nums themed-muted">単価: -</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="input-fuel-liters" class="mb-1 block text-[11px] font-medium themed-muted">給油量 (L / kWh)</label>
+                  <input id="input-fuel-liters" type="number" inputmode="decimal" min="0.1" step="0.01" placeholder="例: 37.5" class="themed-input w-full rounded-xl border px-2.5 py-2 text-base tabular-nums sm:text-sm" />
+                </div>
+                <div>
+                  <label for="input-fuel-type" class="mb-1 block text-[11px] font-medium themed-muted">油種</label>
+                  <select id="input-fuel-type" class="themed-input w-full rounded-xl border px-2.5 py-2 text-base sm:text-sm"></select>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label for="input-mileage" class="mb-1 block text-xs font-medium themed-muted">走行距離 (km)</label>
               <input id="input-mileage" type="number" inputmode="numeric" min="0" step="1" placeholder="任意 (例: 24500)" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base tabular-nums sm:py-2 sm:text-sm" />
             </div>
             <div class="form-span-memo">
               <label for="input-memo" class="mb-1 block text-xs font-medium themed-muted">メモ・内容</label>
-              <input id="input-memo" type="text" maxlength="80" placeholder="例: レギュラー満タン 38L / オイル交換" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm" />
+              <input id="input-memo" type="text" maxlength="80" placeholder="例: レギュラー満タン / オイル交換" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm" />
             </div>
 
             <!-- Quick Amount Presets -->
@@ -371,157 +428,263 @@
         </div>
       </aside>
 
-      <!-- Right Column: Dashboard KPIs, Charts & Table -->
+      <!-- Right Column: Overview Dashboard OR Fuel Analysis Page -->
       <div id="dashboard-content" class="space-y-5 lg:col-span-8">
-        <!-- KPI Cards -->
-        <section id="section-kpis" aria-label="主要指標" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium themed-muted">期間合計</span>
-              <span class="themed-accent-soft flex h-7 w-7 items-center justify-center rounded-lg">
-                <i data-lucide="wallet" class="h-4 w-4"></i>
-              </span>
-            </div>
-            <p id="kpi-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-            <p id="kpi-count" class="mt-1 text-xs themed-muted">0件の記録</p>
-          </div>
-
-          <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium themed-muted">月平均コスト</span>
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
-                <i data-lucide="calendar-range" class="h-4 w-4"></i>
-              </span>
-            </div>
-            <p id="kpi-monthly-avg" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-            <div class="mt-2">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="themed-muted">予算比</span>
-                <span id="kpi-budget-pct" class="font-semibold tabular-nums">0%</span>
+        <!-- ==================== OVERVIEW PAGE ==================== -->
+        <div id="page-overview" class="space-y-5">
+          <!-- KPI Cards -->
+          <section id="section-kpis" aria-label="主要指標" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium themed-muted">期間合計</span>
+                <span class="themed-accent-soft flex h-7 w-7 items-center justify-center rounded-lg">
+                  <i data-lucide="wallet" class="h-4 w-4"></i>
+                </span>
               </div>
-              <div class="themed-subtle mt-1 h-1.5 w-full overflow-hidden rounded-full">
-                <div id="kpi-budget-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              <p id="kpi-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
+              <p id="kpi-count" class="mt-1 text-xs themed-muted">0件の記録</p>
+            </div>
+
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium themed-muted">月平均コスト</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
+                  <i data-lucide="calendar-range" class="h-4 w-4"></i>
+                </span>
+              </div>
+              <p id="kpi-monthly-avg" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
+              <div class="mt-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="themed-muted">予算比</span>
+                  <span id="kpi-budget-pct" class="font-semibold tabular-nums">0%</span>
+                </div>
+                <div class="themed-subtle mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                  <div id="kpi-budget-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium themed-muted">最大の支出</span>
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
-                <i data-lucide="pie-chart" class="h-4 w-4"></i>
-              </span>
-            </div>
-            <p id="kpi-top-cat" class="mt-2 truncate text-base font-bold sm:text-lg">-</p>
-            <p id="kpi-top-cat-sub" class="mt-1 text-xs tabular-nums themed-muted">¥0 (0%)</p>
-          </div>
-
-          <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium themed-muted">燃料費 / 単価</span>
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
-                <i data-lucide="fuel" class="h-4 w-4"></i>
-              </span>
-            </div>
-            <p id="kpi-fuel-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-            <p id="kpi-per-km" class="mt-1 truncate text-[11px] tabular-nums themed-muted sm:text-xs">走行単価: -</p>
-          </div>
-        </section>
-
-        <!-- Charts Row -->
-        <section id="section-charts" aria-label="グラフ分析" class="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-7">
-            <div class="mb-3">
-              <h3 class="text-sm font-bold">月別維持費の推移</h3>
-              <p class="text-xs themed-muted">カテゴリ別の積み上げと月間予算ライン</p>
-            </div>
-            <div class="relative h-64 w-full sm:h-72">
-              <canvas id="monthly-chart"></canvas>
-            </div>
-          </div>
-
-          <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-5">
-            <div class="mb-3">
-              <h3 class="text-sm font-bold">カテゴリ別内訳</h3>
-              <p class="text-xs themed-muted">選択期間の構成比</p>
-            </div>
-            <div class="relative h-52 w-full sm:h-56">
-              <canvas id="category-chart"></canvas>
-            </div>
-            <div id="category-legend" class="mt-3 grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-xs"></div>
-          </div>
-        </section>
-
-        <!-- Expense History Section (Mobile Cards + Desktop Table) -->
-        <section id="section-history" aria-label="維持費履歴" class="themed-card rounded-2xl border shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b themed-border p-4 sm:px-5">
-            <div>
-              <h3 class="text-sm font-bold">維持費の記録一覧</h3>
-              <p id="table-summary-text" class="text-xs themed-muted">最新の記録から表示</p>
-            </div>
-            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <div class="relative flex-1 sm:flex-none">
-                <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 themed-muted"></i>
-                <input id="search-input" type="text" placeholder="メモ・金額で検索..." class="themed-input w-full rounded-xl border py-2 pl-8 pr-3 text-xs sm:w-48 sm:py-1.5" />
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium themed-muted">最大の支出</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+                  <i data-lucide="pie-chart" class="h-4 w-4"></i>
+                </span>
               </div>
-              <select id="sort-select" aria-label="並び替え" class="themed-input rounded-xl border px-2.5 py-2 text-xs font-medium sm:py-1.5">
-                <option value="date-desc">新しい順</option>
-                <option value="date-asc">古い順</option>
-                <option value="amount-desc">金額が高い順</option>
-                <option value="amount-asc">金額が低い順</option>
+              <p id="kpi-top-cat" class="mt-2 truncate text-base font-bold sm:text-lg">-</p>
+              <p id="kpi-top-cat-sub" class="mt-1 text-xs tabular-nums themed-muted">¥0 (0%)</p>
+            </div>
+
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium themed-muted">燃料費 / 走行単価</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
+                  <i data-lucide="fuel" class="h-4 w-4"></i>
+                </span>
+              </div>
+              <p id="kpi-fuel-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
+              <p id="kpi-per-km" class="mt-1 truncate text-[11px] tabular-nums themed-muted sm:text-xs">走行単価: -</p>
+            </div>
+          </section>
+
+          <!-- Charts Row -->
+          <section id="section-charts" aria-label="グラフ分析" class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-7">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold">月別維持費の推移</h3>
+                <p class="text-xs themed-muted">カテゴリ別の積み上げと月間予算ライン</p>
+              </div>
+              <div class="relative h-64 w-full sm:h-72">
+                <canvas id="monthly-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold">カテゴリ別内訳</h3>
+                <p class="text-xs themed-muted">選択期間の構成比</p>
+              </div>
+              <div class="relative h-52 w-full sm:h-56">
+                <canvas id="category-chart"></canvas>
+              </div>
+              <div id="category-legend" class="mt-3 grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-xs"></div>
+            </div>
+          </section>
+
+          <!-- Expense History Section -->
+          <section id="section-history" aria-label="維持費履歴" class="themed-card rounded-2xl border shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b themed-border p-4 sm:px-5">
+              <div>
+                <h3 class="text-sm font-bold">維持費の記録一覧</h3>
+                <p id="table-summary-text" class="text-xs themed-muted">最新の記録から表示</p>
+              </div>
+              <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <div class="relative flex-1 sm:flex-none">
+                  <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 themed-muted"></i>
+                  <input id="search-input" type="text" placeholder="メモ・金額で検索..." class="themed-input w-full rounded-xl border py-2 pl-8 pr-3 text-xs sm:w-48 sm:py-1.5" />
+                </div>
+                <select id="sort-select" aria-label="並び替え" class="themed-input rounded-xl border px-2.5 py-2 text-xs font-medium sm:py-1.5">
+                  <option value="date-desc">新しい順</option>
+                  <option value="date-asc">古い順</option>
+                  <option value="amount-desc">金額が高い順</option>
+                  <option value="amount-asc">金額が低い順</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Mobile Card List -->
+            <div id="mobile-expense-list" class="divide-y themed-border sm:hidden"></div>
+
+            <!-- Desktop Table -->
+            <div class="custom-scroll hidden overflow-x-auto sm:block">
+              <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead>
+                  <tr class="themed-subtle border-b themed-border text-xs font-semibold themed-muted">
+                    <th class="px-4 py-3">日付</th>
+                    <th class="px-4 py-3">車両</th>
+                    <th class="px-4 py-3">カテゴリ</th>
+                    <th class="px-4 py-3">メモ・給油詳細</th>
+                    <th class="px-4 py-3 text-right">走行距離</th>
+                    <th class="px-4 py-3 text-right">金額</th>
+                    <th class="px-4 py-3 text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="expense-tbody" class="divide-y themed-border text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+
+            <div id="empty-state" class="hidden flex-col items-center justify-center px-4 py-12 text-center">
+              <div class="themed-subtle mb-3 flex h-12 w-12 items-center justify-center rounded-full themed-muted">
+                <i data-lucide="inbox" class="h-6 w-6"></i>
+              </div>
+              <p class="text-sm font-semibold">該当する維持費の記録がありません</p>
+              <p class="mt-1 text-xs themed-muted">入力フォームから新しい維持費を記録するか、絞り込み条件を変更してください。</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== FUEL ANALYSIS PAGE ==================== -->
+        <section id="section-fuel-analysis" aria-label="燃料・単価分析ページ" class="hidden space-y-5">
+          <!-- Fuel Filter Header -->
+          <div class="themed-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
+                <i data-lucide="fuel" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold">燃料・単価分析</h2>
+                <p class="text-xs themed-muted">選択期間の給油量・燃料単価・油種別コストを分析</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="filter-fuel-type" class="text-xs themed-muted">油種:</label>
+              <select id="filter-fuel-type" aria-label="油種で絞り込み" class="themed-input rounded-xl border px-3 py-1.5 text-xs font-medium sm:text-sm">
+                <option value="all">すべての油種</option>
               </select>
             </div>
           </div>
 
-          <!-- Mobile Card List -->
-          <div id="mobile-expense-list" class="divide-y themed-border sm:hidden"></div>
-
-          <!-- Desktop Table -->
-          <div class="custom-scroll hidden overflow-x-auto sm:block">
-            <table class="w-full min-w-[640px] border-collapse text-left text-sm">
-              <thead>
-                <tr class="themed-subtle border-b themed-border text-xs font-semibold themed-muted">
-                  <th class="px-4 py-3">日付</th>
-                  <th class="px-4 py-3">車両</th>
-                  <th class="px-4 py-3">カテゴリ</th>
-                  <th class="px-4 py-3">メモ</th>
-                  <th class="px-4 py-3 text-right">走行距離</th>
-                  <th class="px-4 py-3 text-right">金額</th>
-                  <th class="px-4 py-3 text-center">操作</th>
-                </tr>
-              </thead>
-              <tbody id="expense-tbody" class="divide-y themed-border text-xs sm:text-sm"></tbody>
-            </table>
+          <!-- Fuel KPIs -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <span class="text-xs font-medium themed-muted">燃料費合計</span>
+              <p id="fuel-kpi-cost" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">¥0</p>
+              <p id="fuel-kpi-count" class="mt-1 text-xs themed-muted">0回の給油</p>
+            </div>
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <span class="text-xs font-medium themed-muted">総給油量</span>
+              <p id="fuel-kpi-liters" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">0 L</p>
+              <p id="fuel-kpi-avg-liters" class="mt-1 text-xs tabular-nums themed-muted">平均: - L/回</p>
+            </div>
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <span class="text-xs font-medium themed-muted">平均燃料単価</span>
+              <p id="fuel-kpi-unit" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">-</p>
+              <p id="fuel-kpi-unit-range" class="mt-1 truncate text-[11px] tabular-nums themed-muted">最安/最高: -</p>
+            </div>
+            <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
+              <span class="text-xs font-medium themed-muted">区間平均燃費</span>
+              <p id="fuel-kpi-efficiency" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">-</p>
+              <p id="fuel-kpi-efficiency-sub" class="mt-1 truncate text-[11px] themed-muted">距離・給油量2件以上で算出</p>
+            </div>
           </div>
 
-          <div id="empty-state" class="hidden flex-col items-center justify-center px-4 py-12 text-center">
-            <div class="themed-subtle mb-3 flex h-12 w-12 items-center justify-center rounded-full themed-muted">
-              <i data-lucide="inbox" class="h-6 w-6"></i>
+          <!-- Fuel Charts -->
+          <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-7">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold">燃料単価と給油量の推移</h3>
+                <p class="text-xs themed-muted">棒グラフ: 給油量 (L) / 折れ線: 単価 (¥/L)</p>
+              </div>
+              <div class="relative h-64 w-full sm:h-72">
+                <canvas id="fuel-trend-chart"></canvas>
+              </div>
             </div>
-            <p class="text-sm font-semibold">該当する維持費の記録がありません</p>
-            <p class="mt-1 text-xs themed-muted">入力フォームから新しい維持費を記録するか、絞り込み条件を変更してください。</p>
+
+            <div class="themed-card rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold">油種別の内訳</h3>
+                <p class="text-xs themed-muted">油種ごとの金額・給油量・平均単価</p>
+              </div>
+              <div class="relative h-48 w-full">
+                <canvas id="fuel-type-chart"></canvas>
+              </div>
+              <div id="fuel-type-summary" class="mt-3 space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Fuel Records List -->
+          <div class="themed-card rounded-2xl border shadow-sm">
+            <div class="border-b themed-border p-4 sm:px-5">
+              <h3 class="text-sm font-bold">選択期間の給油・充電履歴</h3>
+              <p id="fuel-list-sub" class="text-xs themed-muted">単価と給油量の詳細</p>
+            </div>
+            <div id="fuel-mobile-list" class="divide-y themed-border sm:hidden"></div>
+            <div class="custom-scroll hidden overflow-x-auto sm:block">
+              <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+                <thead>
+                  <tr class="themed-subtle border-b themed-border text-xs font-semibold themed-muted">
+                    <th class="px-4 py-3">日付</th>
+                    <th class="px-4 py-3">車両</th>
+                    <th class="px-4 py-3">油種</th>
+                    <th class="px-4 py-3 text-right">給油量</th>
+                    <th class="px-4 py-3 text-right">単価</th>
+                    <th class="px-4 py-3 text-right">走行距離</th>
+                    <th class="px-4 py-3 text-right">金額</th>
+                  </tr>
+                </thead>
+                <tbody id="fuel-tbody" class="divide-y themed-border text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+            <div id="fuel-empty-state" class="hidden flex-col items-center justify-center px-4 py-10 text-center">
+              <p class="text-sm font-semibold">該当期間の給油記録がありません</p>
+              <p class="mt-1 text-xs themed-muted">カテゴリ「ガソリン・充電」で給油量と油種を入力するとここに表示されます。</p>
+            </div>
           </div>
         </section>
       </div>
     </div>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (5 Tabs) -->
   <nav id="mobile-bottom-nav" aria-label="モバイルナビゲーション" class="themed-header bottom-nav-safe fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur sm:hidden">
-    <div class="grid grid-cols-4">
-      <button type="button" data-mobile-tab="input" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold">
+    <div class="grid grid-cols-5">
+      <button type="button" data-mobile-tab="input" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold">
         <i data-lucide="plus-circle" class="h-5 w-5"></i>
         <span>入力</span>
       </button>
-      <button type="button" data-mobile-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium">
+      <button type="button" data-mobile-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium">
         <i data-lucide="bar-chart-3" class="h-5 w-5"></i>
         <span>グラフ</span>
       </button>
-      <button type="button" data-mobile-tab="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium">
+      <button type="button" data-mobile-tab="fuel" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium">
+        <i data-lucide="fuel" class="h-5 w-5"></i>
+        <span>燃料分析</span>
+      </button>
+      <button type="button" data-mobile-tab="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium">
         <i data-lucide="list" class="h-5 w-5"></i>
         <span>履歴</span>
       </button>
-      <button type="button" data-mobile-tab="all" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium">
+      <button type="button" data-mobile-tab="all" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium">
         <i data-lucide="layout-grid" class="h-5 w-5"></i>
         <span>すべて</span>
       </button>
@@ -542,7 +705,6 @@
       </div>
 
       <div class="space-y-5">
-        <!-- Theme Selection -->
         <div>
           <p class="mb-2 text-xs font-semibold themed-muted">カラーテーマを選択</p>
           <div class="grid grid-cols-2 gap-2.5">
@@ -574,10 +736,16 @@
                 <p class="text-[10px] themed-muted">落ち着いたグリーン</p>
               </div>
             </button>
+            <button type="button" data-pick-theme="cute" class="theme-option-btn themed-subtle col-span-2 flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition">
+              <span class="h-6 w-6 shrink-0 rounded-full border border-pink-300 bg-gradient-to-br from-pink-100 to-pink-500"></span>
+              <div>
+                <p class="text-xs font-bold">キュートピンク</p>
+                <p class="text-[10px] themed-muted">ふんわり優しい桜・パステルピンク</p>
+              </div>
+            </button>
           </div>
         </div>
 
-        <!-- Layout Selection -->
         <div>
           <p class="mb-2 text-xs font-semibold themed-muted">レイアウト構成を選択</p>
           <div class="space-y-2">
@@ -647,6 +815,16 @@
             <input id="edit-mileage" type="number" inputmode="numeric" min="0" step="1" class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
           </div>
         </div>
+        <div id="edit-fuel-fields-group" class="themed-subtle grid grid-cols-2 gap-3 rounded-xl border p-3">
+          <div>
+            <label for="edit-fuel-liters" class="mb-1 block text-xs font-medium themed-muted">給油量 (L / kWh)</label>
+            <input id="edit-fuel-liters" type="number" inputmode="decimal" min="0.1" step="0.01" class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
+          </div>
+          <div>
+            <label for="edit-fuel-type" class="mb-1 block text-xs font-medium themed-muted">油種</label>
+            <select id="edit-fuel-type" class="themed-input w-full rounded-xl border px-3 py-2 text-base sm:text-sm"></select>
+          </div>
+        </div>
         <div>
           <label for="edit-memo" class="mb-1 block text-xs font-medium themed-muted">メモ</label>
           <input id="edit-memo" type="text" maxlength="80" class="themed-input w-full rounded-xl border px-3 py-2 text-base sm:text-sm" />
@@ -698,7 +876,7 @@
     </div>
   </div>
 
-  <!-- Data Management Modal (CSV + Reset) -->
+  <!-- Data Management Modal -->
   <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
     <div class="themed-card w-full max-w-sm rounded-2xl border p-5 shadow-xl">
       <div class="mb-3 flex items-center justify-between">
@@ -747,7 +925,7 @@
       <div class="space-y-3 text-xs leading-relaxed themed-muted">
         <p id="install-modal-desc">ホーム画面に追加すると、設定したアイコンで全画面アプリとして起動できます。</p>
         <div class="themed-subtle rounded-xl border p-3">
-          <p class="mb-1 font-bold text-slate-900 dark:text-white" style="color: var(--text-main);">iPhone (Safari) の場合</p>
+          <p class="mb-1 font-bold" style="color: var(--text-main);">iPhone (Safari) の場合</p>
           <p>画面下部の「共有（↑）」ボタンをタップ →「ホーム画面に追加」を選択してください。</p>
         </div>
         <div class="themed-subtle rounded-xl border p-3">
@@ -774,14 +952,21 @@
       const STORAGE_KEY = 'car_maintenance_dashboard_v1';
 
       const CATEGORIES = {
-        fuel:        { label: 'ガソリン・充電',     color: '#f59e0b', badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' },
-        parking:     { label: '駐車場',             color: '#3b82f6', badgeBg: 'bg-blue-500/15',    badgeText: 'text-blue-600 dark:text-blue-400',   border: 'border-blue-500/30' },
-        insurance:   { label: '自動車保険',         color: '#6366f1', badgeBg: 'bg-indigo-500/15',  badgeText: 'text-indigo-500',                    border: 'border-indigo-500/30' },
-        inspection:  { label: '車検・法定点検',     color: '#ef4444', badgeBg: 'bg-rose-500/15',    badgeText: 'text-rose-500',                      border: 'border-rose-500/30' },
-        tax:         { label: '自動車税・重量税',   color: '#10b981', badgeBg: 'bg-emerald-500/15', badgeText: 'text-emerald-500',                   border: 'border-emerald-500/30' },
+        fuel:        { label: 'ガソリン・充電',       color: '#f59e0b', badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' },
+        parking:     { label: '駐車場',               color: '#3b82f6', badgeBg: 'bg-blue-500/15',    badgeText: 'text-blue-600 dark:text-blue-400',   border: 'border-blue-500/30' },
+        insurance:   { label: '自動車保険',           color: '#6366f1', badgeBg: 'bg-indigo-500/15',  badgeText: 'text-indigo-500',                    border: 'border-indigo-500/30' },
+        inspection:  { label: '車検・法定点検',       color: '#ef4444', badgeBg: 'bg-rose-500/15',    badgeText: 'text-rose-500',                      border: 'border-rose-500/30' },
+        tax:         { label: '自動車税・重量税',     color: '#10b981', badgeBg: 'bg-emerald-500/15', badgeText: 'text-emerald-500',                   border: 'border-emerald-500/30' },
         maintenance: { label: 'メンテナンス・消耗品', color: '#06b6d4', badgeBg: 'bg-cyan-500/15',    badgeText: 'text-cyan-500',                      border: 'border-cyan-500/30' },
-        toll:        { label: '高速・有料道路',     color: '#8b5cf6', badgeBg: 'bg-violet-500/15',  badgeText: 'text-violet-500',                    border: 'border-violet-500/30' },
-        other:       { label: '洗車・その他',       color: '#64748b', badgeBg: 'bg-slate-500/15',   badgeText: 'text-slate-500',                     border: 'border-slate-500/30' }
+        toll:        { label: '高速・有料道路',       color: '#8b5cf6', badgeBg: 'bg-violet-500/15',  badgeText: 'text-violet-500',                    border: 'border-violet-500/30' },
+        other:       { label: '洗車・その他',         color: '#64748b', badgeBg: 'bg-slate-500/15',   badgeText: 'text-slate-500',                     border: 'border-slate-500/30' }
+      };
+
+      const FUEL_TYPES = {
+        regular:    { label: 'レギュラー', unit: 'L',   color: '#ef4444' },
+        highOctane: { label: 'ハイオク',   unit: 'L',   color: '#f59e0b' },
+        diesel:     { label: '軽油',       unit: 'L',   color: '#10b981' },
+        ev:         { label: '電気 (充電)', unit: 'kWh', color: '#3b82f6' }
       };
 
       function getTodayISO() {
@@ -806,27 +991,29 @@
         const v2 = 'v_nbox';
         return {
           budget: 35000,
-          prefs: { theme: 'light', layout: 'standard', mobileTab: 'all' },
+          prefs: { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
           vehicles: [
             { id: v1, name: 'プリウス (メイン)' },
             { id: v2, name: 'N-BOX (サブ)' }
           ],
           expenses: [
-            { id: 'e1', vehicleId: v1, date: shiftMonthISO(0, 3),  category: 'fuel',        amount: 6420,  mileage: 32450, memo: 'レギュラー満タン 37.5L' },
-            { id: 'e2', vehicleId: v1, date: shiftMonthISO(0, 1),  category: 'parking',     amount: 12000, mileage: null,  memo: '月極駐車場 12月分' },
-            { id: 'e3', vehicleId: v2, date: shiftMonthISO(0, 2),  category: 'insurance',   amount: 4800,  mileage: null,  memo: '任意保険 月払' },
-            { id: 'e4', vehicleId: v1, date: shiftMonthISO(1, 22), category: 'maintenance', amount: 8800,  mileage: 31980, memo: 'エンジンオイル・エレメント交換' },
-            { id: 'e5', vehicleId: v1, date: shiftMonthISO(1, 14), category: 'toll',        amount: 3460,  mileage: null,  memo: '東北道 往復ETC' },
-            { id: 'e6', vehicleId: v1, date: shiftMonthISO(1, 1),  category: 'parking',     amount: 12000, mileage: null,  memo: '月極駐車場 11月分' },
-            { id: 'e7', vehicleId: v1, date: shiftMonthISO(1, 8),  category: 'fuel',        amount: 5980,  mileage: 31520, memo: 'レギュラー満タン 35L' },
-            { id: 'e8', vehicleId: v2, date: shiftMonthISO(2, 18), category: 'maintenance', amount: 16500, mileage: 18400, memo: 'ワイパー・バッテリー点検' },
-            { id: 'e9', vehicleId: v1, date: shiftMonthISO(2, 1),  category: 'parking',     amount: 12000, mileage: null,  memo: '月極駐車場 10月分' },
-            { id: 'e10', vehicleId: v1, date: shiftMonthISO(2, 12), category: 'fuel',       amount: 6250,  mileage: 30940, memo: 'レギュラー満タン 36.5L' },
-            { id: 'e11', vehicleId: v1, date: shiftMonthISO(3, 19), category: 'other',      amount: 1800,  mileage: null,  memo: '撥水洗車・車内清掃' },
-            { id: 'e12', vehicleId: v1, date: shiftMonthISO(3, 1),  category: 'parking',    amount: 12000, mileage: null,  memo: '月極駐車場 9月分' },
-            { id: 'e13', vehicleId: v1, date: shiftMonthISO(4, 25), category: 'inspection', amount: 54000, mileage: 29800, memo: '12ヶ月法定点検・ブレーキパッド交換' },
-            { id: 'e14', vehicleId: v1, date: shiftMonthISO(4, 1),  category: 'parking',    amount: 12000, mileage: null,  memo: '月極駐車場 8月分' },
-            { id: 'e15', vehicleId: v1, date: shiftMonthISO(5, 10), category: 'tax',        amount: 36000, mileage: null,  memo: '自動車税 種別割' }
+            { id: 'e1',  vehicleId: v1, date: shiftMonthISO(0, 3),  category: 'fuel',        amount: 6420,  fuelLiters: 37.5, fuelType: 'regular',    mileage: 32450, memo: 'レギュラー満タン' },
+            { id: 'e2',  vehicleId: v1, date: shiftMonthISO(0, 1),  category: 'parking',     amount: 12000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '月極駐車場 12月分' },
+            { id: 'e3',  vehicleId: v2, date: shiftMonthISO(0, 2),  category: 'insurance',   amount: 4800,  fuelLiters: null, fuelType: null,         mileage: null,  memo: '任意保険 月払' },
+            { id: 'e4',  vehicleId: v1, date: shiftMonthISO(1, 22), category: 'maintenance', amount: 8800,  fuelLiters: null, fuelType: null,         mileage: 31980, memo: 'エンジンオイル・エレメント交換' },
+            { id: 'e5',  vehicleId: v1, date: shiftMonthISO(1, 14), category: 'toll',        amount: 3460,  fuelLiters: null, fuelType: null,         mileage: null,  memo: '東北道 往復ETC' },
+            { id: 'e6',  vehicleId: v1, date: shiftMonthISO(1, 1),  category: 'parking',     amount: 12000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '月極駐車場 11月分' },
+            { id: 'e7',  vehicleId: v1, date: shiftMonthISO(1, 8),  category: 'fuel',        amount: 5980,  fuelLiters: 35.0, fuelType: 'regular',    mileage: 31520, memo: 'レギュラー満タン' },
+            { id: 'e8',  vehicleId: v2, date: shiftMonthISO(2, 18), category: 'maintenance', amount: 16500, fuelLiters: null, fuelType: null,         mileage: 18400, memo: 'ワイパー・バッテリー点検' },
+            { id: 'e9',  vehicleId: v1, date: shiftMonthISO(2, 1),  category: 'parking',     amount: 12000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '月極駐車場 10月分' },
+            { id: 'e10', vehicleId: v1, date: shiftMonthISO(2, 12), category: 'fuel',        amount: 6250,  fuelLiters: 36.5, fuelType: 'regular',    mileage: 30940, memo: 'レギュラー満タン' },
+            { id: 'e16', vehicleId: v2, date: shiftMonthISO(2, 24), category: 'fuel',        amount: 4280,  fuelLiters: 25.0, fuelType: 'regular',    mileage: 18100, memo: 'N-BOX 給油' },
+            { id: 'e11', vehicleId: v1, date: shiftMonthISO(3, 19), category: 'other',       amount: 1800,  fuelLiters: null, fuelType: null,         mileage: null,  memo: '撥水洗車・車内清掃' },
+            { id: 'e12', vehicleId: v1, date: shiftMonthISO(3, 1),  category: 'parking',     amount: 12000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '月極駐車場 9月分' },
+            { id: 'e17', vehicleId: v1, date: shiftMonthISO(3, 15), category: 'fuel',        amount: 6630,  fuelLiters: 37.0, fuelType: 'highOctane', mileage: 30320, memo: '遠出前にハイオク給油' },
+            { id: 'e13', vehicleId: v1, date: shiftMonthISO(4, 25), category: 'inspection',  amount: 54000, fuelLiters: null, fuelType: null,         mileage: 29800, memo: '12ヶ月法定点検・ブレーキパッド交換' },
+            { id: 'e14', vehicleId: v1, date: shiftMonthISO(4, 1),  category: 'parking',     amount: 12000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '月極駐車場 8月分' },
+            { id: 'e15', vehicleId: v1, date: shiftMonthISO(5, 10), category: 'tax',         amount: 36000, fuelLiters: null, fuelType: null,         mileage: null,  memo: '自動車税 種別割' }
           ]
         };
       }
@@ -837,12 +1024,15 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
-              parsed.prefs = parsed.prefs || { theme: 'light', layout: 'standard', mobileTab: 'all' };
+              parsed.prefs = Object.assign(
+                { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview' },
+                parsed.prefs || {}
+              );
               return parsed;
             }
           }
         } catch (e) {
-          // Fallback to in-memory sample state
+          // Fallback
         }
         return createSampleState();
       }
@@ -851,13 +1041,15 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          // Ignore storage quota/sandbox errors
+          // Ignore
         }
       }
 
       let state = loadState();
       let monthlyChartInstance = null;
       let categoryChartInstance = null;
+      let fuelTrendChartInstance = null;
+      let fuelTypeChartInstance = null;
       let toastTimer = null;
 
       const el = {
@@ -866,11 +1058,17 @@
         inputVehicle: document.getElementById('input-vehicle'),
         inputCategory: document.getElementById('input-category'),
         inputAmount: document.getElementById('input-amount'),
+        inputFuelLiters: document.getElementById('input-fuel-liters'),
+        inputFuelType: document.getElementById('input-fuel-type'),
+        fuelFieldsGroup: document.getElementById('fuel-fields-group'),
+        liveUnitPrice: document.getElementById('live-unit-price'),
         inputMileage: document.getElementById('input-mileage'),
         inputMemo: document.getElementById('input-memo'),
 
         filterBar: document.getElementById('filter-bar'),
         asideEntry: document.getElementById('aside-entry'),
+        pageOverview: document.getElementById('page-overview'),
+        pageFuel: document.getElementById('section-fuel-analysis'),
         sectionKpis: document.getElementById('section-kpis'),
         sectionCharts: document.getElementById('section-charts'),
         sectionHistory: document.getElementById('section-history'),
@@ -878,6 +1076,7 @@
         filterVehicle: document.getElementById('filter-vehicle'),
         filterPeriod: document.getElementById('filter-period'),
         filterCategory: document.getElementById('filter-category'),
+        filterFuelType: document.getElementById('filter-fuel-type'),
         searchInput: document.getElementById('search-input'),
         sortSelect: document.getElementById('sort-select'),
 
@@ -890,6 +1089,20 @@
         kpiTopCatSub: document.getElementById('kpi-top-cat-sub'),
         kpiFuelTotal: document.getElementById('kpi-fuel-total'),
         kpiPerKm: document.getElementById('kpi-per-km'),
+
+        fuelKpiCost: document.getElementById('fuel-kpi-cost'),
+        fuelKpiCount: document.getElementById('fuel-kpi-count'),
+        fuelKpiLiters: document.getElementById('fuel-kpi-liters'),
+        fuelKpiAvgLiters: document.getElementById('fuel-kpi-avg-liters'),
+        fuelKpiUnit: document.getElementById('fuel-kpi-unit'),
+        fuelKpiUnitRange: document.getElementById('fuel-kpi-unit-range'),
+        fuelKpiEfficiency: document.getElementById('fuel-kpi-efficiency'),
+        fuelKpiEfficiencySub: document.getElementById('fuel-kpi-efficiency-sub'),
+        fuelTypeSummary: document.getElementById('fuel-type-summary'),
+        fuelTbody: document.getElementById('fuel-tbody'),
+        fuelMobileList: document.getElementById('fuel-mobile-list'),
+        fuelEmptyState: document.getElementById('fuel-empty-state'),
+        fuelListSub: document.getElementById('fuel-list-sub'),
 
         budgetDisplay: document.getElementById('budget-display'),
         categoryLegend: document.getElementById('category-legend'),
@@ -906,6 +1119,9 @@
         editVehicle: document.getElementById('edit-vehicle'),
         editCategory: document.getElementById('edit-category'),
         editAmount: document.getElementById('edit-amount'),
+        editFuelLiters: document.getElementById('edit-fuel-liters'),
+        editFuelType: document.getElementById('edit-fuel-type'),
+        editFuelFieldsGroup: document.getElementById('edit-fuel-fields-group'),
         editMileage: document.getElementById('edit-mileage'),
         editMemo: document.getElementById('edit-memo'),
 
@@ -934,11 +1150,12 @@
         const theme = state.prefs?.theme || 'light';
         const layout = state.prefs?.layout || 'standard';
         const mobileTab = state.prefs?.mobileTab || 'all';
+        const desktopPage = state.prefs?.desktopPage || 'overview';
+        const isMobile = window.innerWidth < 640;
 
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.setAttribute('data-layout', layout);
 
-        // Highlight selected theme/layout buttons
         document.querySelectorAll('.theme-option-btn').forEach(btn => {
           const active = btn.getAttribute('data-pick-theme') === theme;
           btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
@@ -948,22 +1165,62 @@
           btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
         });
 
-        // Mobile tab visibility
-        const showEntry = mobileTab === 'all' || mobileTab === 'input';
-        const showDash = mobileTab === 'all' || mobileTab === 'dashboard';
-        const showHist = mobileTab === 'all' || mobileTab === 'history';
+        // Desktop Page Switcher
+        document.querySelectorAll('.desktop-page-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-desktop-page') === desktopPage;
+          btn.style.backgroundColor = isAct ? 'var(--accent)' : 'transparent';
+          btn.style.color = isAct ? '#ffffff' : 'var(--text-muted)';
+        });
 
-        el.asideEntry.classList.toggle('mobile-section-hidden', !showEntry);
-        el.sectionKpis.classList.toggle('mobile-section-hidden', !showDash);
-        el.sectionCharts.classList.toggle('mobile-section-hidden', !showDash);
-        el.sectionHistory.classList.toggle('mobile-section-hidden', !showHist);
-        el.filterBar.classList.toggle('mobile-section-hidden', mobileTab === 'input');
+        if (isMobile) {
+          const showEntry = mobileTab === 'all' || mobileTab === 'input';
+          const showDash = mobileTab === 'all' || mobileTab === 'dashboard';
+          const showHist = mobileTab === 'all' || mobileTab === 'history';
+          const showFuel = mobileTab === 'fuel';
+
+          el.asideEntry.classList.toggle('mobile-section-hidden', !showEntry);
+          el.pageOverview.classList.toggle('hidden', showFuel);
+          el.pageFuel.classList.toggle('hidden', !showFuel);
+          el.sectionKpis.classList.toggle('mobile-section-hidden', !showDash);
+          el.sectionCharts.classList.toggle('mobile-section-hidden', !showDash);
+          el.sectionHistory.classList.toggle('mobile-section-hidden', !showHist);
+          el.filterBar.classList.toggle('mobile-section-hidden', mobileTab === 'input');
+        } else {
+          el.asideEntry.classList.remove('mobile-section-hidden');
+          el.sectionKpis.classList.remove('mobile-section-hidden');
+          el.sectionCharts.classList.remove('mobile-section-hidden');
+          el.sectionHistory.classList.remove('mobile-section-hidden');
+          el.filterBar.classList.remove('mobile-section-hidden');
+          el.pageOverview.classList.toggle('hidden', desktopPage !== 'overview');
+          el.pageFuel.classList.toggle('hidden', desktopPage !== 'fuel');
+        }
 
         document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
           const isAct = btn.getAttribute('data-mobile-tab') === mobileTab;
           btn.style.color = isAct ? 'var(--accent)' : 'var(--text-muted)';
           btn.classList.toggle('font-bold', isAct);
         });
+      }
+
+      function toggleFuelFields() {
+        const isFuel = el.inputCategory.value === 'fuel';
+        el.fuelFieldsGroup.classList.toggle('hidden', !isFuel);
+      }
+
+      function toggleEditFuelFields() {
+        const isFuel = el.editCategory.value === 'fuel';
+        el.editFuelFieldsGroup.classList.toggle('hidden', !isFuel);
+      }
+
+      function updateLiveUnitPrice() {
+        const amt = Number(el.inputAmount.value);
+        const lit = Number(el.inputFuelLiters.value);
+        const fType = FUEL_TYPES[el.inputFuelType.value] || FUEL_TYPES.regular;
+        if (amt > 0 && lit > 0) {
+          el.liveUnitPrice.textContent = `単価: ¥${(amt / lit).toFixed(1)} / ${fType.unit}`;
+        } else {
+          el.liveUnitPrice.textContent = '単価: -';
+        }
       }
 
       function yen(val) {
@@ -996,6 +1253,13 @@
         el.inputCategory.innerHTML = optionsHtml;
         el.editCategory.innerHTML = optionsHtml;
         el.filterCategory.innerHTML = `<option value="all">すべてのカテゴリ</option>${optionsHtml}`;
+
+        const fuelOptionsHtml = Object.entries(FUEL_TYPES)
+          .map(([key, cfg]) => `<option value="${key}">${cfg.label}</option>`)
+          .join('');
+        el.inputFuelType.innerHTML = fuelOptionsHtml;
+        el.editFuelType.innerHTML = fuelOptionsHtml;
+        el.filterFuelType.innerHTML = `<option value="all">すべての油種</option>${fuelOptionsHtml}`;
       }
 
       function populateVehicleSelects() {
@@ -1024,21 +1288,17 @@
         return found ? found.name : '不明な車両';
       }
 
-      function getFilteredExpenses() {
+      function filterByPeriodAndVehicle(items) {
         const vFilter = el.filterVehicle.value;
         const pFilter = el.filterPeriod.value;
-        const cFilter = el.filterCategory.value;
-        const query = el.searchInput.value.trim().toLowerCase();
 
         const now = new Date();
         const curYear = now.getFullYear();
         const curMonth = now.getMonth();
         const threeMonthsAgo = new Date(curYear, curMonth - 2, 1);
 
-        return state.expenses.filter(item => {
+        return items.filter(item => {
           if (vFilter !== 'all' && item.vehicleId !== vFilter) return false;
-          if (cFilter !== 'all' && item.category !== cFilter) return false;
-
           if (pFilter !== 'all') {
             const d = new Date(item.date + 'T00:00:00');
             if (isNaN(d.getTime())) return false;
@@ -1050,17 +1310,25 @@
               if (d.getFullYear() !== curYear) return false;
             }
           }
+          return true;
+        });
+      }
 
+      function getFilteredExpenses() {
+        const cFilter = el.filterCategory.value;
+        const query = el.searchInput.value.trim().toLowerCase();
+        return filterByPeriodAndVehicle(state.expenses).filter(item => {
+          if (cFilter !== 'all' && item.category !== cFilter) return false;
           if (query) {
             const catLabel = (CATEGORIES[item.category]?.label || '').toLowerCase();
             const memo = (item.memo || '').toLowerCase();
             const vName = getVehicleName(item.vehicleId).toLowerCase();
+            const fLabel = (FUEL_TYPES[item.fuelType]?.label || '').toLowerCase();
             const amtStr = String(item.amount);
-            if (!memo.includes(query) && !catLabel.includes(query) && !vName.includes(query) && !amtStr.includes(query)) {
+            if (!memo.includes(query) && !catLabel.includes(query) && !vName.includes(query) && !fLabel.includes(query) && !amtStr.includes(query)) {
               return false;
             }
           }
-
           return true;
         });
       }
@@ -1270,6 +1538,17 @@
         }
       }
 
+      function formatMemoWithFuel(item) {
+        const parts = [];
+        if (item.category === 'fuel' && item.fuelLiters > 0) {
+          const fCfg = FUEL_TYPES[item.fuelType] || FUEL_TYPES.regular;
+          const unitP = (Number(item.amount) / Number(item.fuelLiters)).toFixed(1);
+          parts.push(`${fCfg.label} ${Number(item.fuelLiters).toFixed(1)}${fCfg.unit} (¥${unitP}/${fCfg.unit})`);
+        }
+        if (item.memo) parts.push(item.memo);
+        return parts.join(' · ') || '-';
+      }
+
       function renderTable(filtered) {
         const sortMode = el.sortSelect.value;
         const sorted = [...filtered].sort((a, b) => {
@@ -1293,10 +1572,10 @@
         el.emptyState.classList.add('hidden');
         el.emptyState.classList.remove('flex');
 
-        // Desktop Table Rows
         el.tbody.innerHTML = sorted.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
           const mileageText = item.mileage ? `${Number(item.mileage).toLocaleString('ja-JP')} km` : '-';
+          const memoText = formatMemoWithFuel(item);
           return `
             <tr class="transition hover:opacity-90">
               <td class="whitespace-nowrap px-4 py-3 tabular-nums">${escapeHtml(item.date)}</td>
@@ -1306,7 +1585,7 @@
                   ${cat.label}
                 </span>
               </td>
-              <td class="max-w-[200px] truncate px-4 py-3 themed-muted" title="${escapeHtml(item.memo)}">${escapeHtml(item.memo) || '-'}</td>
+              <td class="max-w-[240px] truncate px-4 py-3 themed-muted" title="${escapeHtml(memoText)}">${escapeHtml(memoText)}</td>
               <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums themed-muted">${mileageText}</td>
               <td class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums">${yen(item.amount)}</td>
               <td class="whitespace-nowrap px-4 py-3 text-center">
@@ -1323,10 +1602,10 @@
           `;
         }).join('');
 
-        // Mobile Card List
         el.mobileExpenseList.innerHTML = sorted.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
           const mileageText = item.mileage ? ` · ${Number(item.mileage).toLocaleString('ja-JP')}km` : '';
+          const memoText = formatMemoWithFuel(item);
           return `
             <div class="flex items-start justify-between gap-3 p-3.5">
               <div class="min-w-0 flex-1 space-y-1">
@@ -1336,7 +1615,7 @@
                   </span>
                   <span class="text-xs tabular-nums themed-muted">${escapeHtml(item.date)}</span>
                 </div>
-                <p class="truncate text-sm font-medium">${escapeHtml(item.memo) || cat.label}</p>
+                <p class="truncate text-sm font-medium">${escapeHtml(memoText)}</p>
                 <p class="text-[11px] themed-muted">${escapeHtml(getVehicleName(item.vehicleId))}${mileageText}</p>
               </div>
               <div class="flex shrink-0 flex-col items-end gap-1.5">
@@ -1353,6 +1632,231 @@
         if (window.lucide) lucide.createIcons();
       }
 
+      function renderFuelAnalysis() {
+        const fTypeFilter = el.filterFuelType.value;
+        const fuelRecords = filterByPeriodAndVehicle(state.expenses)
+          .filter(x => x.category === 'fuel')
+          .filter(x => fTypeFilter === 'all' || (x.fuelType || 'regular') === fTypeFilter);
+
+        const totalCost = fuelRecords.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const withLiters = fuelRecords.filter(x => Number(x.fuelLiters) > 0);
+        const totalLiters = withLiters.reduce((s, x) => s + Number(x.fuelLiters), 0);
+        const costWithLiters = withLiters.reduce((s, x) => s + Number(x.amount), 0);
+
+        el.fuelKpiCost.textContent = yen(totalCost);
+        el.fuelKpiCount.textContent = `${fuelRecords.length}回の給油・充電`;
+
+        el.fuelKpiLiters.textContent = `${totalLiters.toFixed(1)} L`;
+        el.fuelKpiAvgLiters.textContent = withLiters.length > 0
+          ? `平均: ${(totalLiters / withLiters.length).toFixed(1)} L/回`
+          : '平均: -';
+
+        const unitPrices = withLiters.map(x => Number(x.amount) / Number(x.fuelLiters));
+        if (totalLiters > 0) {
+          const avgUnit = (costWithLiters / totalLiters).toFixed(1);
+          const minU = Math.min(...unitPrices).toFixed(1);
+          const maxU = Math.max(...unitPrices).toFixed(1);
+          el.fuelKpiUnit.textContent = `¥${avgUnit} / L`;
+          el.fuelKpiUnitRange.textContent = `最安 ¥${minU} / 最高 ¥${maxU}`;
+        } else {
+          el.fuelKpiUnit.textContent = '-';
+          el.fuelKpiUnitRange.textContent = '給油量入力で算出';
+        }
+
+        // Fuel efficiency (using chronological records with both mileage & fuelLiters)
+        const effRecords = [...withLiters]
+          .filter(x => Number(x.mileage) > 0)
+          .sort((a, b) => Number(a.mileage) - Number(b.mileage));
+        if (effRecords.length >= 2) {
+          const dist = Number(effRecords[effRecords.length - 1].mileage) - Number(effRecords[0].mileage);
+          // Exclude the first fill-up's liters since it establishes the starting odometer
+          const usedLiters = effRecords.slice(1).reduce((s, x) => s + Number(x.fuelLiters), 0);
+          if (dist > 0 && usedLiters > 0) {
+            el.fuelKpiEfficiency.textContent = `${(dist / usedLiters).toFixed(1)} km/L`;
+            el.fuelKpiEfficiencySub.textContent = `走行 ${dist.toLocaleString('ja-JP')}km / ${usedLiters.toFixed(1)}L`;
+          } else {
+            el.fuelKpiEfficiency.textContent = '-';
+            el.fuelKpiEfficiencySub.textContent = '距離・給油量2件以上で算出';
+          }
+        } else {
+          el.fuelKpiEfficiency.textContent = '-';
+          el.fuelKpiEfficiencySub.textContent = '距離・給油量2件以上で算出';
+        }
+
+        // Chart 1: Fuel Trend (Liters bar + Unit Price line)
+        const tickColor = getCssVar('--chart-tick') || '#64748b';
+        const gridColor = getCssVar('--chart-grid') || '#e2e8f0';
+        const sortedChrono = [...withLiters].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const trendLabels = sortedChrono.map(x => (x.date || '').slice(5).replace('-', '/'));
+        const trendLiters = sortedChrono.map(x => Number(x.fuelLiters));
+        const trendUnits = sortedChrono.map(x => Number((Number(x.amount) / Number(x.fuelLiters)).toFixed(1)));
+
+        const trendCtx = document.getElementById('fuel-trend-chart').getContext('2d');
+        if (fuelTrendChartInstance) fuelTrendChartInstance.destroy();
+
+        fuelTrendChartInstance = new Chart(trendCtx, {
+          type: 'bar',
+          data: {
+            labels: trendLabels,
+            datasets: [
+              {
+                label: '給油量 (L)',
+                data: trendLiters,
+                backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                borderRadius: 4,
+                yAxisID: 'y'
+              },
+              {
+                label: '単価 (¥/L)',
+                type: 'line',
+                data: trendUnits,
+                borderColor: '#2563eb',
+                backgroundColor: '#2563eb',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                tension: 0.25,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, color: tickColor } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickColor } },
+              y: {
+                position: 'left',
+                beginAtZero: true,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, callback: v => `${v}L` }
+              },
+              y1: {
+                position: 'right',
+                beginAtZero: false,
+                grid: { display: false },
+                ticks: { color: tickColor, callback: v => `¥${v}` }
+              }
+            }
+          }
+        });
+
+        // Chart 2: Fuel Type Breakdown
+        const cardColor = getCssVar('--bg-card') || '#ffffff';
+        const byType = {};
+        fuelRecords.forEach(x => {
+          const ft = x.fuelType || 'regular';
+          if (!byType[ft]) byType[ft] = { cost: 0, liters: 0, count: 0 };
+          byType[ft].cost += Number(x.amount || 0);
+          byType[ft].liters += Number(x.fuelLiters || 0);
+          byType[ft].count += 1;
+        });
+
+        const typeEntries = Object.entries(byType).sort((a, b) => b[1].cost - a[1].cost);
+        const typeCtx = document.getElementById('fuel-type-chart').getContext('2d');
+        if (fuelTypeChartInstance) fuelTypeChartInstance.destroy();
+
+        fuelTypeChartInstance = new Chart(typeCtx, {
+          type: 'doughnut',
+          data: {
+            labels: typeEntries.length ? typeEntries.map(([k]) => FUEL_TYPES[k]?.label || k) : ['データなし'],
+            datasets: [{
+              data: typeEntries.length ? typeEntries.map(([, v]) => v.cost) : [1],
+              backgroundColor: typeEntries.length ? typeEntries.map(([k]) => FUEL_TYPES[k]?.color || '#94a3b8') : ['#cbd5e1'],
+              borderWidth: 2,
+              borderColor: cardColor
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                enabled: typeEntries.length > 0,
+                callbacks: { label: ctx => `${ctx.label}: ${yen(ctx.parsed)}` }
+              }
+            }
+          }
+        });
+
+        if (typeEntries.length === 0) {
+          el.fuelTypeSummary.innerHTML = '<p class="text-center themed-muted">油種データがありません</p>';
+        } else {
+          el.fuelTypeSummary.innerHTML = typeEntries.map(([k, info]) => {
+            const cfg = FUEL_TYPES[k] || FUEL_TYPES.regular;
+            const avgU = info.liters > 0 ? `¥${(info.cost / info.liters).toFixed(1)}/${cfg.unit}` : '-';
+            return `
+              <div class="themed-subtle flex items-center justify-between rounded-xl border px-3 py-2">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full" style="background:${cfg.color}"></span>
+                  <span class="font-semibold">${cfg.label}</span>
+                  <span class="themed-muted">(${info.count}回)</span>
+                </div>
+                <div class="text-right tabular-nums">
+                  <span class="font-bold">${yen(info.cost)}</span>
+                  <span class="ml-1.5 themed-muted">${info.liters.toFixed(1)}${cfg.unit} · ${avgU}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Fuel History Table & Mobile List
+        const sortedDesc = [...fuelRecords].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        el.fuelListSub.textContent = `${sortedDesc.length}件の給油・充電記録`;
+
+        if (sortedDesc.length === 0) {
+          el.fuelTbody.innerHTML = '';
+          el.fuelMobileList.innerHTML = '';
+          el.fuelEmptyState.classList.remove('hidden');
+          el.fuelEmptyState.classList.add('flex');
+          return;
+        }
+        el.fuelEmptyState.classList.add('hidden');
+        el.fuelEmptyState.classList.remove('flex');
+
+        el.fuelTbody.innerHTML = sortedDesc.map(item => {
+          const cfg = FUEL_TYPES[item.fuelType || 'regular'] || FUEL_TYPES.regular;
+          const lit = Number(item.fuelLiters) > 0 ? `${Number(item.fuelLiters).toFixed(1)} ${cfg.unit}` : '-';
+          const unit = Number(item.fuelLiters) > 0 ? `¥${(Number(item.amount) / Number(item.fuelLiters)).toFixed(1)}` : '-';
+          const mile = item.mileage ? `${Number(item.mileage).toLocaleString('ja-JP')} km` : '-';
+          return `
+            <tr>
+              <td class="whitespace-nowrap px-4 py-2.5 tabular-nums">${escapeHtml(item.date)}</td>
+              <td class="whitespace-nowrap px-4 py-2.5">${escapeHtml(getVehicleName(item.vehicleId))}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 font-medium">${cfg.label}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">${lit}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums themed-muted">${unit}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums themed-muted">${mile}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-right font-bold tabular-nums">${yen(item.amount)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        el.fuelMobileList.innerHTML = sortedDesc.map(item => {
+          const cfg = FUEL_TYPES[item.fuelType || 'regular'] || FUEL_TYPES.regular;
+          const lit = Number(item.fuelLiters) > 0 ? `${Number(item.fuelLiters).toFixed(1)}${cfg.unit}` : '量未入力';
+          const unit = Number(item.fuelLiters) > 0 ? `¥${(Number(item.amount) / Number(item.fuelLiters)).toFixed(1)}/${cfg.unit}` : '-';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold">${cfg.label}</span>
+                  <span class="text-xs tabular-nums themed-muted">${escapeHtml(item.date)}</span>
+                </div>
+                <p class="text-xs themed-muted">${escapeHtml(getVehicleName(item.vehicleId))} · ${lit} (${unit})</p>
+              </div>
+              <span class="shrink-0 text-base font-bold tabular-nums">${yen(item.amount)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAll() {
         applyThemeAndLayout();
         const filtered = getFilteredExpenses();
@@ -1360,6 +1864,7 @@
         renderMonthlyChart(filtered);
         renderCategoryChart(filtered);
         renderTable(filtered);
+        renderFuelAnalysis();
       }
 
       function openModal(modal) {
@@ -1411,21 +1916,26 @@
           el.editVehicle.value = item.vehicleId;
           el.editCategory.value = item.category;
           el.editAmount.value = item.amount;
+          el.editFuelLiters.value = item.fuelLiters || '';
+          el.editFuelType.value = item.fuelType || 'regular';
           el.editMileage.value = item.mileage || '';
           el.editMemo.value = item.memo || '';
+          toggleEditFuelFields();
           openModal(el.editModal);
         }
       }
 
       function exportCSV() {
-        const headers = ['日付', '車両', 'カテゴリ', '金額', '走行距離', 'メモ'];
+        const headers = ['日付', '車両', 'カテゴリ', '金額', '走行距離', 'メモ', '給油量', '油種'];
         const rows = state.expenses.map(x => [
           x.date,
           getVehicleName(x.vehicleId),
           CATEGORIES[x.category]?.label || x.category,
           x.amount,
           x.mileage || '',
-          `"${String(x.memo || '').replace(/"/g, '""')}"`
+          `"${String(x.memo || '').replace(/"/g, '""')}"`,
+          x.fuelLiters || '',
+          x.fuelType ? (FUEL_TYPES[x.fuelType]?.label || x.fuelType) : ''
         ]);
         const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1452,13 +1962,12 @@
             return;
           }
           let added = 0;
-          const labelToKey = Object.fromEntries(
-            Object.entries(CATEGORIES).map(([k, v]) => [v.label, k])
-          );
+          const labelToKey = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [v.label, k]));
+          const fuelLabelToKey = Object.fromEntries(Object.entries(FUEL_TYPES).map(([k, v]) => [v.label, k]));
           for (let i = 1; i < lines.length; i++) {
             const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
             if (cols.length < 4) continue;
-            const [date, vName, catText, amtStr, mileStr, memo] = cols;
+            const [date, vName, catText, amtStr, mileStr, memo, litersStr, fuelText] = cols;
             const amount = Number(amtStr);
             if (!date || !Number.isFinite(amount) || amount <= 0) continue;
 
@@ -1468,12 +1977,15 @@
               state.vehicles.push(vehicle);
             }
             const catKey = labelToKey[catText] || (CATEGORIES[catText] ? catText : 'other');
+            const fKey = fuelLabelToKey[fuelText] || (FUEL_TYPES[fuelText] ? fuelText : (catKey === 'fuel' ? 'regular' : null));
             state.expenses.push({
               id: 'e_csv_' + Date.now() + '_' + i,
               vehicleId: vehicle ? vehicle.id : state.vehicles[0].id,
               date,
               category: catKey,
               amount: Math.round(amount),
+              fuelLiters: litersStr ? Number(litersStr) : null,
+              fuelType: fKey,
               mileage: mileStr ? Number(mileStr) : null,
               memo: memo || ''
             });
@@ -1495,6 +2007,8 @@
         const amount = Number(el.inputAmount.value);
         if (!amount || amount <= 0) return;
 
+        const isFuel = el.inputCategory.value === 'fuel';
+        const litersVal = el.inputFuelLiters.value.trim();
         const mileageVal = el.inputMileage.value.trim();
         const newEntry = {
           id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1502,6 +2016,8 @@
           date: el.inputDate.value || getTodayISO(),
           category: el.inputCategory.value,
           amount: Math.round(amount),
+          fuelLiters: isFuel && litersVal ? Number(litersVal) : null,
+          fuelType: isFuel ? el.inputFuelType.value : null,
           mileage: mileageVal ? Number(mileageVal) : null,
           memo: el.inputMemo.value.trim()
         };
@@ -1510,25 +2026,46 @@
         saveState();
         renderAll();
         el.inputAmount.value = '';
+        el.inputFuelLiters.value = '';
         el.inputMileage.value = '';
         el.inputMemo.value = '';
+        updateLiveUnitPrice();
         showToast('維持費を記録しました');
+      });
+
+      el.inputCategory.addEventListener('change', toggleFuelFields);
+      el.editCategory.addEventListener('change', toggleEditFuelFields);
+      [el.inputAmount, el.inputFuelLiters, el.inputFuelType].forEach(c => {
+        c.addEventListener('input', updateLiveUnitPrice);
+        c.addEventListener('change', updateLiveUnitPrice);
       });
 
       document.querySelectorAll('.quick-amt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           el.inputAmount.value = btn.getAttribute('data-quick-amount');
+          updateLiveUnitPrice();
           el.inputAmount.focus();
         });
       });
 
-      [el.filterVehicle, el.filterPeriod, el.filterCategory, el.sortSelect].forEach(ctrl => {
+      [el.filterVehicle, el.filterPeriod, el.filterCategory, el.filterFuelType, el.sortSelect].forEach(ctrl => {
         ctrl.addEventListener('change', renderAll);
       });
       el.searchInput.addEventListener('input', renderAll);
+      window.addEventListener('resize', applyThemeAndLayout);
 
       el.tbody.addEventListener('click', handleHistoryClick);
       el.mobileExpenseList.addEventListener('click', handleHistoryClick);
+
+      // Desktop Page Switcher
+      document.querySelectorAll('.desktop-page-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.prefs = state.prefs || {};
+          state.prefs.desktopPage = btn.getAttribute('data-desktop-page');
+          saveState();
+          renderAll();
+        });
+      });
 
       // Mobile Bottom Nav
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
@@ -1536,7 +2073,7 @@
           state.prefs = state.prefs || {};
           state.prefs.mobileTab = btn.getAttribute('data-mobile-tab');
           saveState();
-          applyThemeAndLayout();
+          renderAll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
@@ -1576,6 +2113,8 @@
         const idx = state.expenses.findIndex(x => x.id === id);
         if (idx === -1) return;
 
+        const isFuel = el.editCategory.value === 'fuel';
+        const litersVal = el.editFuelLiters.value.trim();
         const mileageVal = el.editMileage.value.trim();
         state.expenses[idx] = {
           ...state.expenses[idx],
@@ -1583,6 +2122,8 @@
           vehicleId: el.editVehicle.value,
           category: el.editCategory.value,
           amount: Math.round(Number(el.editAmount.value)),
+          fuelLiters: isFuel && litersVal ? Number(litersVal) : null,
+          fuelType: isFuel ? el.editFuelType.value : null,
           mileage: mileageVal ? Number(mileageVal) : null,
           memo: el.editMemo.value.trim()
         };
@@ -1689,9 +2230,7 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        if (btnInstallApp) {
-          btnInstallApp.classList.remove('hidden');
-        }
+        if (btnInstallApp) btnInstallApp.classList.remove('hidden');
       });
 
       window.addEventListener('appinstalled', () => {
@@ -1728,6 +2267,8 @@
       el.inputDate.value = getTodayISO();
       populateCategorySelects();
       populateVehicleSelects();
+      toggleFuelFields();
+      updateLiveUnitPrice();
       renderAll();
       if (window.lucide) lucide.createIcons();
     })();
