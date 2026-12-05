@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>車の維持費ダッシュボード | CarCost</title>
+  <title>Car計簿 | 車の維持費ダッシュボード</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="車の維持費" />
+  <meta name="apple-mobile-web-app-title" content="Car計簿" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -259,10 +259,10 @@
   <header class="themed-header sticky top-0 z-30 border-b backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
       <div class="flex items-center gap-2.5">
-        <img src="./icon-192.png" alt="車の維持費アプリ" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
+        <img src="./icon-192.png" alt="Car計簿" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-10 sm:w-10" />
         <div class="min-w-0">
-          <h1 class="truncate text-sm font-bold tracking-tight sm:text-lg">車の維持費ダッシュボード</h1>
-          <p class="hidden text-xs themed-muted sm:block">単一ファイル・直接入力でリアルタイム集計</p>
+          <h1 class="truncate text-sm font-bold tracking-tight sm:text-lg">Car計簿</h1>
+          <p class="hidden text-xs themed-muted sm:block">車の維持費ダッシュボード</p>
         </div>
       </div>
 
@@ -341,17 +341,36 @@
           <option value="last3Months">直近3ヶ月</option>
           <option value="thisYear" selected>今年</option>
         </select>
-        <select id="filter-category" aria-label="カテゴリで絞り込み" class="themed-input w-full rounded-xl border px-2.5 py-2 text-xs font-medium sm:w-auto sm:text-sm">
-          <option value="all">すべてのカテゴリ</option>
-        </select>
+        <div id="filter-category-wrap" class="relative w-full sm:w-auto">
+          <button id="filter-category-btn" type="button" aria-haspopup="true" aria-expanded="false" class="themed-input flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-medium sm:w-auto sm:min-w-[160px] sm:text-sm">
+            <span id="filter-category-label" class="truncate">すべてのカテゴリ</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 shrink-0 themed-muted"></i>
+          </button>
+          <div id="filter-category-panel" class="themed-card absolute left-0 top-full z-40 mt-1.5 hidden w-64 rounded-2xl border p-2.5 shadow-xl">
+            <div class="mb-2 flex items-center justify-between border-b themed-border pb-2">
+              <span class="text-[11px] font-semibold themed-muted">カテゴリ複数選択</span>
+              <button id="filter-category-clear" type="button" class="text-[11px] font-semibold text-blue-500 hover:underline">すべて表示</button>
+            </div>
+            <div id="filter-category-options" class="max-h-60 space-y-1 overflow-y-auto"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="flex w-full items-center justify-between gap-2 border-t themed-border pt-2 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
-        <span class="text-xs themed-muted">月間予算目標:</span>
-        <button id="btn-edit-budget" type="button" class="themed-accent-soft inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
-          <span id="budget-display" class="tabular-nums">¥35,000</span>
-          <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
-        </button>
+      <div class="flex w-full flex-wrap items-center justify-between gap-2 border-t themed-border pt-2 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs themed-muted">総予算:</span>
+          <button id="btn-edit-budget" type="button" class="themed-accent-soft inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition">
+            <span id="budget-display" class="tabular-nums">¥35,000</span>
+            <i data-lucide="pencil" class="h-3 w-3"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs themed-muted">燃料予算:</span>
+          <button id="btn-edit-fuel-budget" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-600 transition hover:opacity-80 dark:text-amber-400">
+            <span id="fuel-budget-display" class="tabular-nums">¥15,000</span>
+            <i data-lucide="pencil" class="h-3 w-3"></i>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -428,10 +447,6 @@
               </div>
             </div>
 
-            <div>
-              <label for="input-mileage" class="mb-1 block text-xs font-medium themed-muted">走行距離 (km)</label>
-              <input id="input-mileage" type="number" inputmode="numeric" min="0" step="1" placeholder="任意 (例: 24500)" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base tabular-nums sm:py-2 sm:text-sm" />
-            </div>
             <div class="form-span-memo">
               <label for="input-memo" class="mb-1 block text-xs font-medium themed-muted">メモ・内容</label>
               <input id="input-memo" type="text" maxlength="80" placeholder="例: レギュラー満タン / オイル交換" class="themed-input w-full rounded-xl border px-3 py-2.5 text-base sm:py-2 sm:text-sm" />
@@ -470,7 +485,8 @@
                 </span>
               </div>
               <p id="kpi-monthly-avg" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-              <div class="mt-2">
+              <p id="kpi-yoy-diff" class="mt-1 truncate text-[11px] font-medium tabular-nums themed-muted">前年同期間比: -</p>
+              <div class="mt-1.5">
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="themed-muted">予算比</span>
                   <span id="kpi-budget-pct" class="font-semibold tabular-nums">0%</span>
@@ -494,13 +510,21 @@
 
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium themed-muted">燃料費 / 走行単価</span>
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
+                <span class="text-xs font-medium themed-muted">燃料費 (月平均)</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
                   <i data-lucide="fuel" class="h-4 w-4"></i>
                 </span>
               </div>
-              <p id="kpi-fuel-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
-              <p id="kpi-per-km" class="mt-1 truncate text-[11px] tabular-nums themed-muted sm:text-xs">走行単価: -</p>
+              <p id="kpi-fuel-total" class="mt-2 text-lg font-bold tracking-tight tabular-nums sm:text-xl">¥0</p>
+              <div class="mt-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="themed-muted">燃料予算比</span>
+                  <span id="kpi-fuel-budget-pct" class="font-semibold tabular-nums">0%</span>
+                </div>
+                <div class="themed-subtle mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                  <div id="kpi-fuel-budget-bar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -561,7 +585,6 @@
                     <th class="px-4 py-3">車両</th>
                     <th class="px-4 py-3">カテゴリ</th>
                     <th class="px-4 py-3">メモ・給油詳細</th>
-                    <th class="px-4 py-3 text-right">走行距離</th>
                     <th class="px-4 py-3 text-right">金額</th>
                     <th class="px-4 py-3 text-center">操作</th>
                   </tr>
@@ -619,9 +642,17 @@
               <p id="fuel-kpi-unit-range" class="mt-1 truncate text-[11px] tabular-nums themed-muted">最安/最高: -</p>
             </div>
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
-              <span class="text-xs font-medium themed-muted">区間平均燃費</span>
-              <p id="fuel-kpi-efficiency" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">-</p>
-              <p id="fuel-kpi-efficiency-sub" class="mt-1 truncate text-[11px] themed-muted">距離・給油量2件以上で算出</p>
+              <span class="text-xs font-medium themed-muted">月平均燃料費 / 予算比</span>
+              <p id="fuel-kpi-monthly" class="mt-2 text-xl font-bold tabular-nums sm:text-2xl">¥0</p>
+              <div class="mt-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="themed-muted">燃料予算比</span>
+                  <span id="fuel-kpi-budget-pct" class="font-semibold tabular-nums">0%</span>
+                </div>
+                <div class="themed-subtle mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                  <div id="fuel-kpi-budget-bar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -671,7 +702,6 @@
                     <th class="px-4 py-3">油種</th>
                     <th class="px-4 py-3 text-right">給油量</th>
                     <th class="px-4 py-3 text-right">単価</th>
-                    <th class="px-4 py-3 text-right">走行距離</th>
                     <th class="px-4 py-3 text-right">金額</th>
                   </tr>
                 </thead>
@@ -828,15 +858,9 @@
           <label for="edit-category" class="mb-1 block text-xs font-medium themed-muted">カテゴリ</label>
           <select id="edit-category" required class="themed-input w-full rounded-xl border px-3 py-2 text-base sm:text-sm"></select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="edit-amount" class="mb-1 block text-xs font-medium themed-muted">金額 (円)</label>
-            <input id="edit-amount" type="number" inputmode="numeric" min="1" step="1" required class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
-          </div>
-          <div>
-            <label for="edit-mileage" class="mb-1 block text-xs font-medium themed-muted">走行距離 (km)</label>
-            <input id="edit-mileage" type="number" inputmode="numeric" min="0" step="1" class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
-          </div>
+        <div>
+          <label for="edit-amount" class="mb-1 block text-xs font-medium themed-muted">金額 (円)</label>
+          <input id="edit-amount" type="number" inputmode="numeric" min="1" step="1" required class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
         </div>
         <div id="edit-fuel-fields-group" class="themed-subtle grid grid-cols-2 gap-3 rounded-xl border p-3">
           <div>
@@ -888,8 +912,12 @@
       </div>
       <form id="budget-form" class="space-y-4">
         <div>
-          <label for="budget-input" class="mb-1 block text-xs font-medium themed-muted">1ヶ月あたりの目標上限 (円)</label>
+          <label for="budget-input" class="mb-1 block text-xs font-medium themed-muted">1ヶ月あたりの総予算目標 (円)</label>
           <input id="budget-input" type="number" inputmode="numeric" min="1000" step="500" required class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
+        </div>
+        <div>
+          <label for="fuel-budget-input" class="mb-1 block text-xs font-medium themed-muted">1ヶ月あたりの燃料費予算目標 (円)</label>
+          <input id="fuel-budget-input" type="number" inputmode="numeric" min="500" step="500" required class="themed-input w-full rounded-xl border px-3 py-2 text-base tabular-nums sm:text-sm" />
         </div>
         <div class="flex justify-end gap-2">
           <button id="cancel-budget-modal" type="button" class="themed-card rounded-xl border px-4 py-2 text-sm font-medium">キャンセル</button>
@@ -1024,6 +1052,7 @@
         const v2 = 'v_nbox';
         return {
           budget: 35000,
+          fuelBudget: 15000,
           prefs: { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
           vehicles: [
             { id: v1, name: 'プリウス (メイン)' },
@@ -1068,6 +1097,7 @@
 
       function normalizeParsedState(parsed) {
         if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.expenses)) {
+          parsed.fuelBudget = Number(parsed.fuelBudget) > 0 ? Number(parsed.fuelBudget) : 15000;
           parsed.prefs = Object.assign(
             { theme: 'light', layout: 'standard', mobileTab: 'all', desktopPage: 'overview', fuelGranularity: 'daily' },
             parsed.prefs || {}
@@ -1116,6 +1146,7 @@
       let fuelTrendChartInstance = null;
       let fuelTypeChartInstance = null;
       let toastTimer = null;
+      let selectedCategories = new Set();
 
       const el = {
         form: document.getElementById('expense-form'),
@@ -1127,7 +1158,6 @@
         inputFuelType: document.getElementById('input-fuel-type'),
         fuelFieldsGroup: document.getElementById('fuel-fields-group'),
         liveUnitPrice: document.getElementById('live-unit-price'),
-        inputMileage: document.getElementById('input-mileage'),
         inputMemo: document.getElementById('input-memo'),
 
         filterBar: document.getElementById('filter-bar'),
@@ -1140,7 +1170,11 @@
 
         filterVehicle: document.getElementById('filter-vehicle'),
         filterPeriod: document.getElementById('filter-period'),
-        filterCategory: document.getElementById('filter-category'),
+        filterCategoryWrap: document.getElementById('filter-category-wrap'),
+        filterCategoryBtn: document.getElementById('filter-category-btn'),
+        filterCategoryLabel: document.getElementById('filter-category-label'),
+        filterCategoryPanel: document.getElementById('filter-category-panel'),
+        filterCategoryOptions: document.getElementById('filter-category-options'),
         filterFuelType: document.getElementById('filter-fuel-type'),
         searchInput: document.getElementById('search-input'),
         sortSelect: document.getElementById('sort-select'),
@@ -1153,7 +1187,11 @@
         kpiTopCat: document.getElementById('kpi-top-cat'),
         kpiTopCatSub: document.getElementById('kpi-top-cat-sub'),
         kpiFuelTotal: document.getElementById('kpi-fuel-total'),
-        kpiPerKm: document.getElementById('kpi-per-km'),
+        kpiYoyDiff: document.getElementById('kpi-yoy-diff'),
+        kpiFuelBudgetPct: document.getElementById('kpi-fuel-budget-pct'),
+        kpiFuelBudgetBar: document.getElementById('kpi-fuel-budget-bar'),
+        fuelBudgetDisplay: document.getElementById('fuel-budget-display'),
+        fuelBudgetInput: document.getElementById('fuel-budget-input'),
 
         fuelKpiCost: document.getElementById('fuel-kpi-cost'),
         fuelKpiCount: document.getElementById('fuel-kpi-count'),
@@ -1161,8 +1199,9 @@
         fuelKpiAvgLiters: document.getElementById('fuel-kpi-avg-liters'),
         fuelKpiUnit: document.getElementById('fuel-kpi-unit'),
         fuelKpiUnitRange: document.getElementById('fuel-kpi-unit-range'),
-        fuelKpiEfficiency: document.getElementById('fuel-kpi-efficiency'),
-        fuelKpiEfficiencySub: document.getElementById('fuel-kpi-efficiency-sub'),
+        fuelKpiMonthly: document.getElementById('fuel-kpi-monthly'),
+        fuelKpiBudgetPct: document.getElementById('fuel-kpi-budget-pct'),
+        fuelKpiBudgetBar: document.getElementById('fuel-kpi-budget-bar'),
         fuelTypeSummary: document.getElementById('fuel-type-summary'),
         fuelTbody: document.getElementById('fuel-tbody'),
         fuelMobileList: document.getElementById('fuel-mobile-list'),
@@ -1187,7 +1226,6 @@
         editFuelLiters: document.getElementById('edit-fuel-liters'),
         editFuelType: document.getElementById('edit-fuel-type'),
         editFuelFieldsGroup: document.getElementById('edit-fuel-fields-group'),
-        editMileage: document.getElementById('edit-mileage'),
         editMemo: document.getElementById('edit-memo'),
 
         vehicleModal: document.getElementById('vehicle-modal'),
@@ -1327,7 +1365,7 @@
           .join('');
         el.inputCategory.innerHTML = optionsHtml;
         el.editCategory.innerHTML = optionsHtml;
-        el.filterCategory.innerHTML = `<option value="all">すべてのカテゴリ</option>${optionsHtml}`;
+        renderCategoryFilterOptions();
 
         const fuelOptionsHtml = Object.entries(FUEL_TYPES)
           .map(([key, cfg]) => `<option value="${key}">${cfg.label}</option>`)
@@ -1376,6 +1414,36 @@
           ...sortedMonths.map(ym => `month:${ym}`)
         ]);
         el.filterPeriod.value = validValues.has(prevVal) ? prevVal : 'thisYear';
+      }
+
+      function updateCategoryFilterLabel() {
+        const count = selectedCategories.size;
+        if (count === 0 || count === Object.keys(CATEGORIES).length) {
+          el.filterCategoryLabel.textContent = 'すべてのカテゴリ';
+        } else if (count === 1) {
+          const onlyKey = [...selectedCategories][0];
+          el.filterCategoryLabel.textContent = CATEGORIES[onlyKey]?.label || onlyKey;
+        } else {
+          const firstKey = [...selectedCategories][0];
+          const firstLabel = CATEGORIES[firstKey]?.label || firstKey;
+          el.filterCategoryLabel.textContent = `${firstLabel} 他${count - 1}件`;
+        }
+      }
+
+      function renderCategoryFilterOptions() {
+        el.filterCategoryOptions.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
+          const checked = selectedCategories.has(key) ? 'checked' : '';
+          return `
+            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition hover:opacity-80 themed-subtle">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" value="${key}" ${checked} class="cat-filter-cb h-4 w-4 rounded accent-blue-600" />
+                <span class="h-2.5 w-2.5 rounded-full" style="background:${cfg.color}"></span>
+                <span class="font-medium">${cfg.label}</span>
+              </span>
+            </label>
+          `;
+        }).join('');
+        updateCategoryFilterLabel();
       }
 
       function populateVehicleSelects() {
@@ -1439,10 +1507,60 @@
       }
 
       function getFilteredExpenses() {
-        const cFilter = el.filterCategory.value;
         const query = el.searchInput.value.trim().toLowerCase();
         return filterByPeriodAndVehicle(state.expenses).filter(item => {
-          if (cFilter !== 'all' && item.category !== cFilter) return false;
+          if (selectedCategories.size > 0 && !selectedCategories.has(item.category)) return false;
+          if (query) {
+            const catLabel = (CATEGORIES[item.category]?.label || '').toLowerCase();
+            const memo = (item.memo || '').toLowerCase();
+            const vName = getVehicleName(item.vehicleId).toLowerCase();
+            const fLabel = (FUEL_TYPES[item.fuelType]?.label || '').toLowerCase();
+            const amtStr = String(item.amount);
+            if (!memo.includes(query) && !catLabel.includes(query) && !vName.includes(query) && !fLabel.includes(query) && !amtStr.includes(query)) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function getPrevYearSamePeriodItems() {
+        const vFilter = el.filterVehicle.value;
+        const pFilter = el.filterPeriod.value;
+        const query = el.searchInput.value.trim().toLowerCase();
+
+        if (pFilter === 'all') return null;
+
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth();
+
+        return state.expenses.filter(item => {
+          if (vFilter !== 'all' && item.vehicleId !== vFilter) return false;
+          if (selectedCategories.size > 0 && !selectedCategories.has(item.category)) return false;
+          if (!item.date) return false;
+
+          if (pFilter.startsWith('year:')) {
+            const prevY = String(Number(pFilter.slice(5)) - 1);
+            if (!item.date.startsWith(prevY + '-')) return false;
+          } else if (pFilter.startsWith('month:')) {
+            const [yStr, mStr] = pFilter.slice(6).split('-');
+            const prevYM = `${Number(yStr) - 1}-${mStr}`;
+            if (!item.date.startsWith(prevYM)) return false;
+          } else {
+            const d = new Date(item.date + 'T00:00:00');
+            if (isNaN(d.getTime())) return false;
+            if (pFilter === 'thisMonth') {
+              if (d.getFullYear() !== curYear - 1 || d.getMonth() !== curMonth) return false;
+            } else if (pFilter === 'last3Months') {
+              const prevStart = new Date(curYear - 1, curMonth - 2, 1);
+              const prevEnd = new Date(curYear - 1, curMonth + 1, 0, 23, 59, 59);
+              if (d < prevStart || d > prevEnd) return false;
+            } else if (pFilter === 'thisYear') {
+              if (d.getFullYear() !== curYear - 1) return false;
+            }
+          }
+
           if (query) {
             const catLabel = (CATEGORIES[item.category]?.label || '').toLowerCase();
             const memo = (item.memo || '').toLowerCase();
@@ -1466,6 +1584,29 @@
         const monthCount = Math.max(1, monthSet.size);
         const monthlyAvg = total / monthCount;
         el.kpiMonthlyAvg.textContent = yen(monthlyAvg);
+
+        const prevItems = getPrevYearSamePeriodItems();
+        if (prevItems === null) {
+          el.kpiYoyDiff.textContent = '前年同期間比: 年・月指定で表示';
+          el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
+        } else if (prevItems.length === 0) {
+          el.kpiYoyDiff.textContent = '前年同期間比: 前年データなし';
+          el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
+        } else {
+          const prevTotal = prevItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+          const prevMonths = Math.max(1, new Set(prevItems.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
+          const prevAvg = prevTotal / prevMonths;
+          if (prevAvg > 0) {
+            const diff = ((monthlyAvg - prevAvg) / prevAvg) * 100;
+            const sign = diff > 0 ? '+' : '';
+            el.kpiYoyDiff.textContent = `前年同期間比: ${sign}${diff.toFixed(1)}%`;
+            el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-semibold tabular-nums ' +
+              (diff > 0 ? 'text-rose-500' : diff < 0 ? 'text-emerald-500' : 'themed-muted');
+          } else {
+            el.kpiYoyDiff.textContent = '前年同期間比: -';
+            el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
+          }
+        }
 
         const budget = Math.max(1, Number(state.budget) || 35000);
         const pct = Math.round((monthlyAvg / budget) * 100);
@@ -1491,19 +1632,18 @@
         }
 
         const fuelSum = catTotals.fuel || 0;
-        el.kpiFuelTotal.textContent = yen(fuelSum);
+        const fuelRecords = filtered.filter(x => x.category === 'fuel');
+        const fuelMonths = Math.max(1, new Set(fuelRecords.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
+        const fuelMonthlyAvg = fuelSum / fuelMonths;
+        el.kpiFuelTotal.textContent = `${yen(fuelSum)} (${yen(fuelMonthlyAvg)}/月)`;
 
-        const mileages = filtered
-          .map(x => Number(x.mileage))
-          .filter(m => Number.isFinite(m) && m > 0)
-          .sort((a, b) => a - b);
-        if (mileages.length >= 2 && mileages[mileages.length - 1] > mileages[0]) {
-          const dist = mileages[mileages.length - 1] - mileages[0];
-          const perKm = (total / dist).toFixed(1);
-          el.kpiPerKm.textContent = `¥${perKm}/km (${dist.toLocaleString('ja-JP')}km)`;
-        } else {
-          el.kpiPerKm.textContent = '走行単価: 距離2件以上で算出';
-        }
+        const fuelBudget = Math.max(1, Number(state.fuelBudget) || 15000);
+        const fuelPct = Math.round((fuelMonthlyAvg / fuelBudget) * 100);
+        el.kpiFuelBudgetPct.textContent = `${fuelPct}%`;
+        el.kpiFuelBudgetBar.style.width = `${Math.min(100, fuelPct)}%`;
+        el.kpiFuelBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
+          (fuelPct > 100 ? 'bg-rose-500' : fuelPct > 80 ? 'bg-amber-500' : 'bg-emerald-500');
+        el.fuelBudgetDisplay.textContent = yen(fuelBudget);
       }
 
       function renderMonthlyChart(filtered) {
@@ -1698,7 +1838,6 @@
 
         el.tbody.innerHTML = sorted.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
-          const mileageText = item.mileage ? `${Number(item.mileage).toLocaleString('ja-JP')} km` : '-';
           const memoText = formatMemoWithFuel(item);
           return `
             <tr class="transition hover:opacity-90">
@@ -1710,7 +1849,6 @@
                 </span>
               </td>
               <td class="max-w-[240px] truncate px-4 py-3 themed-muted" title="${escapeHtml(memoText)}">${escapeHtml(memoText)}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums themed-muted">${mileageText}</td>
               <td class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums">${yen(item.amount)}</td>
               <td class="whitespace-nowrap px-4 py-3 text-center">
                 <div class="inline-flex items-center gap-1">
@@ -1728,7 +1866,6 @@
 
         el.mobileExpenseList.innerHTML = sorted.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
-          const mileageText = item.mileage ? ` · ${Number(item.mileage).toLocaleString('ja-JP')}km` : '';
           const memoText = formatMemoWithFuel(item);
           return `
             <div class="flex items-start justify-between gap-3 p-3.5">
@@ -1740,7 +1877,7 @@
                   <span class="text-xs tabular-nums themed-muted">${escapeHtml(item.date)}</span>
                 </div>
                 <p class="truncate text-sm font-medium">${escapeHtml(memoText)}</p>
-                <p class="text-[11px] themed-muted">${escapeHtml(getVehicleName(item.vehicleId))}${mileageText}</p>
+                <p class="text-[11px] themed-muted">${escapeHtml(getVehicleName(item.vehicleId))}</p>
               </div>
               <div class="flex shrink-0 flex-col items-end gap-1.5">
                 <span class="text-base font-bold tabular-nums">${yen(item.amount)}</span>
@@ -1787,25 +1924,16 @@
           el.fuelKpiUnitRange.textContent = '給油量入力で算出';
         }
 
-        // Fuel efficiency (using chronological records with both mileage & fuelLiters)
-        const effRecords = [...withLiters]
-          .filter(x => Number(x.mileage) > 0)
-          .sort((a, b) => Number(a.mileage) - Number(b.mileage));
-        if (effRecords.length >= 2) {
-          const dist = Number(effRecords[effRecords.length - 1].mileage) - Number(effRecords[0].mileage);
-          // Exclude the first fill-up's liters since it establishes the starting odometer
-          const usedLiters = effRecords.slice(1).reduce((s, x) => s + Number(x.fuelLiters), 0);
-          if (dist > 0 && usedLiters > 0) {
-            el.fuelKpiEfficiency.textContent = `${(dist / usedLiters).toFixed(1)} km/L`;
-            el.fuelKpiEfficiencySub.textContent = `走行 ${dist.toLocaleString('ja-JP')}km / ${usedLiters.toFixed(1)}L`;
-          } else {
-            el.fuelKpiEfficiency.textContent = '-';
-            el.fuelKpiEfficiencySub.textContent = '距離・給油量2件以上で算出';
-          }
-        } else {
-          el.fuelKpiEfficiency.textContent = '-';
-          el.fuelKpiEfficiencySub.textContent = '距離・給油量2件以上で算出';
-        }
+        // Fuel Monthly Avg vs Fuel Budget
+        const fuelMonthCount = Math.max(1, new Set(fuelRecords.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
+        const fuelMonthlyAvg = totalCost / fuelMonthCount;
+        const fBudget = Math.max(1, Number(state.fuelBudget) || 15000);
+        const fPct = Math.round((fuelMonthlyAvg / fBudget) * 100);
+        el.fuelKpiMonthly.textContent = yen(fuelMonthlyAvg);
+        el.fuelKpiBudgetPct.textContent = `${fPct}%`;
+        el.fuelKpiBudgetBar.style.width = `${Math.min(100, fPct)}%`;
+        el.fuelKpiBudgetBar.className = 'h-full rounded-full transition-all duration-300 ' +
+          (fPct > 100 ? 'bg-rose-500' : fPct > 80 ? 'bg-amber-500' : 'bg-emerald-500');
 
         // Chart 1: Fuel Trend (Daily or Monthly toggle, y1 min = 70% of lowest unit price)
         const gran = state.prefs?.fuelGranularity || 'daily';
@@ -1990,7 +2118,6 @@
           const cfg = FUEL_TYPES[item.fuelType || 'regular'] || FUEL_TYPES.regular;
           const lit = Number(item.fuelLiters) > 0 ? `${Number(item.fuelLiters).toFixed(1)} ${cfg.unit}` : '-';
           const unit = Number(item.fuelLiters) > 0 ? `¥${(Number(item.amount) / Number(item.fuelLiters)).toFixed(1)}` : '-';
-          const mile = item.mileage ? `${Number(item.mileage).toLocaleString('ja-JP')} km` : '-';
           return `
             <tr>
               <td class="whitespace-nowrap px-4 py-2.5 tabular-nums">${escapeHtml(item.date)}</td>
@@ -1998,7 +2125,6 @@
               <td class="whitespace-nowrap px-4 py-2.5 font-medium">${cfg.label}</td>
               <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">${lit}</td>
               <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums themed-muted">${unit}</td>
-              <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums themed-muted">${mile}</td>
               <td class="whitespace-nowrap px-4 py-2.5 text-right font-bold tabular-nums">${yen(item.amount)}</td>
             </tr>
           `;
@@ -2107,7 +2233,6 @@
           el.editAmount.value = item.amount;
           el.editFuelLiters.value = item.fuelLiters || '';
           el.editFuelType.value = item.fuelType || 'regular';
-          el.editMileage.value = item.mileage || '';
           el.editMemo.value = item.memo || '';
           toggleEditFuelFields();
           openModal(el.editModal);
@@ -2115,13 +2240,12 @@
       }
 
       function exportCSV() {
-        const headers = ['日付', '車両', 'カテゴリ', '金額', '走行距離', 'メモ', '給油量', '油種'];
+        const headers = ['日付', '車両', 'カテゴリ', '金額', 'メモ', '給油量', '油種'];
         const rows = state.expenses.map(x => [
           x.date,
           getVehicleName(x.vehicleId),
           CATEGORIES[x.category]?.label || x.category,
           x.amount,
-          x.mileage || '',
           `"${String(x.memo || '').replace(/"/g, '""')}"`,
           x.fuelLiters || '',
           x.fuelType ? (FUEL_TYPES[x.fuelType]?.label || x.fuelType) : ''
@@ -2156,7 +2280,7 @@
           for (let i = 1; i < lines.length; i++) {
             const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
             if (cols.length < 4) continue;
-            const [date, vName, catText, amtStr, mileStr, memo, litersStr, fuelText] = cols;
+            const [date, vName, catText, amtStr, memo, litersStr, fuelText] = cols;
             const amount = Number(amtStr);
             if (!date || !Number.isFinite(amount) || amount <= 0) continue;
 
@@ -2175,7 +2299,6 @@
               amount: Math.round(amount),
               fuelLiters: litersStr ? Number(litersStr) : null,
               fuelType: fKey,
-              mileage: mileStr ? Number(mileStr) : null,
               memo: memo || ''
             });
             added++;
@@ -2198,7 +2321,6 @@
 
         const isFuel = el.inputCategory.value === 'fuel';
         const litersVal = el.inputFuelLiters.value.trim();
-        const mileageVal = el.inputMileage.value.trim();
         const newEntry = {
           id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           vehicleId: el.inputVehicle.value,
@@ -2207,7 +2329,6 @@
           amount: Math.round(amount),
           fuelLiters: isFuel && litersVal ? Number(litersVal) : null,
           fuelType: isFuel ? el.inputFuelType.value : null,
-          mileage: mileageVal ? Number(mileageVal) : null,
           memo: el.inputMemo.value.trim()
         };
 
@@ -2216,7 +2337,6 @@
         renderAll();
         el.inputAmount.value = '';
         el.inputFuelLiters.value = '';
-        el.inputMileage.value = '';
         el.inputMemo.value = '';
         updateLiveUnitPrice();
         showToast('維持費を記録しました');
@@ -2254,10 +2374,42 @@
         });
       });
 
-      [el.filterVehicle, el.filterPeriod, el.filterCategory, el.filterFuelType, el.sortSelect].forEach(ctrl => {
+      [el.filterVehicle, el.filterPeriod, el.filterFuelType, el.sortSelect].forEach(ctrl => {
         ctrl.addEventListener('change', renderAll);
       });
       el.searchInput.addEventListener('input', renderAll);
+
+      el.filterCategoryBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !el.filterCategoryPanel.classList.contains('hidden');
+        el.filterCategoryPanel.classList.toggle('hidden', isOpen);
+        el.filterCategoryBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      el.filterCategoryOptions.addEventListener('change', (e) => {
+        const cb = e.target.closest('.cat-filter-cb');
+        if (!cb) return;
+        if (cb.checked) {
+          selectedCategories.add(cb.value);
+        } else {
+          selectedCategories.delete(cb.value);
+        }
+        updateCategoryFilterLabel();
+        renderAll();
+      });
+
+      document.getElementById('filter-category-clear').addEventListener('click', () => {
+        selectedCategories.clear();
+        renderCategoryFilterOptions();
+        renderAll();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!el.filterCategoryWrap.contains(e.target)) {
+          el.filterCategoryPanel.classList.add('hidden');
+          el.filterCategoryBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
       window.addEventListener('resize', applyThemeAndLayout);
 
       el.tbody.addEventListener('click', handleHistoryClick);
@@ -2321,7 +2473,6 @@
 
         const isFuel = el.editCategory.value === 'fuel';
         const litersVal = el.editFuelLiters.value.trim();
-        const mileageVal = el.editMileage.value.trim();
         state.expenses[idx] = {
           ...state.expenses[idx],
           date: el.editDate.value,
@@ -2330,7 +2481,6 @@
           amount: Math.round(Number(el.editAmount.value)),
           fuelLiters: isFuel && litersVal ? Number(litersVal) : null,
           fuelType: isFuel ? el.editFuelType.value : null,
-          mileage: mileageVal ? Number(mileageVal) : null,
           memo: el.editMemo.value.trim()
         };
         saveState();
@@ -2376,22 +2526,28 @@
         showToast('車両と関連記録を削除しました');
       });
 
-      // Budget Modal
-      document.getElementById('btn-edit-budget').addEventListener('click', () => {
+      // Budget Modal (Total + Fuel Budget)
+      function openBudgetModal(focusFuel) {
         el.budgetInput.value = state.budget || 35000;
+        el.fuelBudgetInput.value = state.fuelBudget || 15000;
         openModal(el.budgetModal);
-      });
+        if (focusFuel) el.fuelBudgetInput.focus();
+      }
+      document.getElementById('btn-edit-budget').addEventListener('click', () => openBudgetModal(false));
+      document.getElementById('btn-edit-fuel-budget').addEventListener('click', () => openBudgetModal(true));
       document.getElementById('close-budget-modal').addEventListener('click', () => closeModal(el.budgetModal));
       document.getElementById('cancel-budget-modal').addEventListener('click', () => closeModal(el.budgetModal));
       el.budgetForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const val = Number(el.budgetInput.value);
-        if (!val || val < 1000) return;
+        const fVal = Number(el.fuelBudgetInput.value);
+        if (!val || val < 1000 || !fVal || fVal < 500) return;
         state.budget = Math.round(val);
+        state.fuelBudget = Math.round(fVal);
         saveState();
         closeModal(el.budgetModal);
         renderAll();
-        showToast('月間予算を更新しました');
+        showToast('予算目標を更新しました');
       });
 
       // Data Reset Modal

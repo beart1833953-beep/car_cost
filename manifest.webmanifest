@@ -1,6 +1,6 @@
 {
-  "name": "車の維持費ダッシュボード",
-  "short_name": "車の維持費",
+  "name": "Car計簿",
+  "short_name": "Car計簿",
   "description": "車の維持費を入力してリアルタイムで集計・可視化するダッシュボードアプリ",
   "start_url": "./",
   "scope": "./",
