@@ -488,6 +488,7 @@
               </div>
               <p id="kpi-total" class="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">¥0</p>
               <p id="kpi-count" class="mt-1 text-xs themed-muted">0件の記録</p>
+              <div id="kpi-total-yoy" class="mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted">前年同期間比: -</div>
             </div>
 
             <div class="themed-card rounded-2xl border p-3.5 shadow-sm sm:p-4">
@@ -1235,6 +1236,7 @@
 
         kpiTotal: document.getElementById('kpi-total'),
         kpiCount: document.getElementById('kpi-count'),
+        kpiTotalYoy: document.getElementById('kpi-total-yoy'),
         kpiMonthlyAvg: document.getElementById('kpi-monthly-avg'),
         kpiBudgetPct: document.getElementById('kpi-budget-pct'),
         kpiBudgetBar: document.getElementById('kpi-budget-bar'),
@@ -1763,35 +1765,21 @@
         const monthlyAvg = total / monthCount;
         el.kpiMonthlyAvg.textContent = yen(monthlyAvg);
 
-        const prevItems = getPrevYearSamePeriodItems();
+        const prevItems = getPrevYearSamePeriodItems(false);
+        const formatYenDiffOv = (d) => {
+          const rounded = Math.round(d);
+          const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '±';
+          return `${sign}¥${Math.abs(rounded).toLocaleString('ja-JP')}`;
+        };
         if (prevItems === null) {
-          el.kpiYoyDiff.textContent = '前年同期間比: 年・月指定で表示';
-          el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
-        } else if (prevItems.length === 0) {
-          el.kpiYoyDiff.textContent = '前年同期間比: 前年データなし';
-          el.kpiYoyDiff.className = 'mt-1 truncate text-[11px] font-medium tabular-nums themed-muted';
+          renderYoYBadge(el.kpiTotalYoy, 0, 0, null, formatYenDiffOv);
+          renderYoYBadge(el.kpiYoyDiff, 0, 0, null, formatYenDiffOv);
         } else {
           const prevTotal = prevItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
           const prevMonths = Math.max(1, new Set(prevItems.map(x => (x.date || '').slice(0, 7)).filter(Boolean)).size);
           const prevAvg = prevTotal / prevMonths;
-          if (prevAvg > 0) {
-            const diff = ((monthlyAvg - prevAvg) / prevAvg) * 100;
-            const diffAmt = Math.round(monthlyAvg - prevAvg);
-            const pctSign = diff > 0 ? '+' : '';
-            const amtSign = diffAmt > 0 ? '+' : diffAmt < 0 ? '-' : '±';
-            const diffYen = `${amtSign}¥${Math.abs(diffAmt).toLocaleString('ja-JP')}`;
-            el.kpiYoyDiff.innerHTML = `<div>前年同期間比: ${diffYen}</div><div class="text-[10px] opacity-90">(${pctSign}${diff.toFixed(1)}%)</div>`;
-            if (diff < 0) {
-              el.kpiYoyDiff.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-bold leading-snug tabular-nums text-emerald-600 dark:text-emerald-400';
-            } else if (diff > 0) {
-              el.kpiYoyDiff.className = 'mt-1 text-[11px] font-semibold leading-snug tabular-nums text-rose-500';
-            } else {
-              el.kpiYoyDiff.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
-            }
-          } else {
-            el.kpiYoyDiff.textContent = '前年同期間比: -';
-            el.kpiYoyDiff.className = 'mt-1 text-[11px] font-medium leading-tight tabular-nums themed-muted';
-          }
+          renderYoYBadge(el.kpiTotalYoy, total, prevTotal, prevItems, formatYenDiffOv);
+          renderYoYBadge(el.kpiYoyDiff, monthlyAvg, prevAvg, prevItems, formatYenDiffOv);
         }
 
         const budget = Math.max(1, Number(state.budget) || 35000);
