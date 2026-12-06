@@ -308,7 +308,12 @@
           <span>テーマ・表示</span>
         </button>
         <button id="btn-vehicle-modal" type="button" class="themed-card inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium transition hover:opacity-80">
-          <i data-lucide="plus-circle" class="h-4 w-4 text-blue-500"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" style="color: var(--accent);" aria-hidden="true">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+            <circle cx="6.5" cy="16.5" r="2.5" />
+            <circle cx="16.5" cy="16.5" r="2.5" />
+            <path d="M19 3v6M16 6h6" />
+          </svg>
           <span class="hidden sm:inline">車両管理</span>
         </button>
         <label class="themed-card hidden cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition hover:opacity-80 sm:inline-flex">
@@ -767,6 +772,10 @@
       </div>
     </div>
   </main>
+
+  <footer class="mx-auto max-w-7xl px-3 pb-6 pt-2 text-center text-xs themed-muted sm:px-6">
+    <p>企画・設計・開発　Bear.T　© 2026 Bear.T</p>
+  </footer>
 
   <!-- Mobile Bottom Navigation (5 Tabs) -->
   <nav id="mobile-bottom-nav" aria-label="モバイルナビゲーション" class="themed-header bottom-nav-safe fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur sm:hidden">
@@ -1591,12 +1600,18 @@
 
       function populatePeriodSelect() {
         const prevVal = el.filterPeriod.value || 'thisYear';
+        const now = new Date();
+        const curYearStr = String(now.getFullYear());
+        const curYmStr = `${curYearStr}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
         const years = new Set();
         const months = new Set();
         state.expenses.forEach(x => {
           if (!x.date || x.date.length < 7) return;
-          years.add(x.date.slice(0, 4));
-          months.add(x.date.slice(0, 7));
+          const y = x.date.slice(0, 4);
+          const ym = x.date.slice(0, 7);
+          if (y !== curYearStr) years.add(y);
+          if (ym !== curYmStr) months.add(ym);
         });
 
         const sortedYears = [...years].sort((a, b) => b.localeCompare(a));
