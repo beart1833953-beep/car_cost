@@ -2357,7 +2357,7 @@
         }
 
         const minChartUnit = trendUnits.length > 0 ? Math.min(...trendUnits) : 0;
-        const y1Min = minChartUnit > 0 ? Math.floor(minChartUnit * 0.7) : 0;
+        const y1Min = minChartUnit > 0 ? Math.floor(minChartUnit * 0.85) : 0;
 
         const trendCtx = document.getElementById('fuel-trend-chart').getContext('2d');
         if (fuelTrendChartInstance) fuelTrendChartInstance.destroy();
