@@ -391,6 +391,11 @@
             <div id="filter-category-options" class="max-h-60 space-y-1 overflow-y-auto"></div>
           </div>
         </div>
+        <div id="filter-fuel-type-wrap" class="hidden w-full sm:w-auto">
+          <select id="filter-fuel-type" aria-label="油種で絞り込み" class="themed-input w-full rounded-xl border px-2.5 py-2 text-xs font-medium sm:w-auto sm:min-w-[160px] sm:text-sm">
+            <option value="all">すべての油種</option>
+          </select>
+        </div>
       </div>
 
       <div class="flex w-full flex-wrap items-center justify-between gap-2 border-t themed-border pt-2 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
@@ -673,12 +678,7 @@
                 <p class="text-xs themed-muted">選択期間の給油量・燃料単価・油種別コストを分析</p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="filter-fuel-type" class="text-xs themed-muted">油種:</label>
-              <select id="filter-fuel-type" aria-label="油種で絞り込み" class="themed-input rounded-xl border px-3 py-1.5 text-xs font-medium sm:text-sm">
-                <option value="all">すべての油種</option>
-              </select>
-            </div>
+
           </div>
 
           <!-- Fuel KPIs -->
@@ -1349,12 +1349,14 @@
         filterCategoryLabel: document.getElementById('filter-category-label'),
         filterCategoryPanel: document.getElementById('filter-category-panel'),
         filterCategoryOptions: document.getElementById('filter-category-options'),
+        categoryPresetRow: document.getElementById('category-preset-row'),
         categoryPresetChips: document.getElementById('category-preset-chips'),
         btnSaveCatPreset: document.getElementById('btn-save-cat-preset'),
         catPresetModal: document.getElementById('cat-preset-modal'),
         catPresetForm: document.getElementById('cat-preset-form'),
         catPresetName: document.getElementById('cat-preset-name'),
         catPresetPreview: document.getElementById('cat-preset-preview'),
+        filterFuelTypeWrap: document.getElementById('filter-fuel-type-wrap'),
         filterFuelType: document.getElementById('filter-fuel-type'),
         searchInput: document.getElementById('search-input'),
         sortSelect: document.getElementById('sort-select'),
@@ -1569,6 +1571,11 @@
           el.pageOverview.classList.toggle('hidden', desktopPage !== 'overview');
           el.pageFuel.classList.toggle('hidden', desktopPage !== 'fuel');
         }
+
+        const isFuelPageOpen = !el.pageFuel.classList.contains('hidden');
+        if (el.filterCategoryWrap) el.filterCategoryWrap.classList.toggle('hidden', isFuelPageOpen);
+        if (el.categoryPresetRow) el.categoryPresetRow.classList.toggle('hidden', isFuelPageOpen);
+        if (el.filterFuelTypeWrap) el.filterFuelTypeWrap.classList.toggle('hidden', !isFuelPageOpen);
 
         document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
           const isAct = btn.getAttribute('data-mobile-tab') === mobileTab;
