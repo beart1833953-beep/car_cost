@@ -2373,6 +2373,9 @@
 
         const minChartUnit = trendUnits.length > 0 ? Math.min(...trendUnits) : 0;
         const y1Min = minChartUnit > 0 ? Math.floor(minChartUnit * 0.85) : 0;
+        const totalLitersArr = keys.map(k => agg[k].liters);
+        const minBarLiters = totalLitersArr.length > 0 ? Math.min(...totalLitersArr) : 0;
+        const yMin = minBarLiters > 0 ? Math.floor(minBarLiters * 0.85) : 0;
 
         const trendCtx = document.getElementById('fuel-trend-chart').getContext('2d');
         if (fuelTrendChartInstance) fuelTrendChartInstance.destroy();
@@ -2405,7 +2408,7 @@
               y: {
                 stacked: true,
                 position: 'left',
-                beginAtZero: true,
+                min: yMin,
                 grid: { color: gridColor },
                 ticks: { color: tickColor, callback: v => `${v}L` }
               },
