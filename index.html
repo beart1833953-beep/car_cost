@@ -2309,7 +2309,7 @@
         }
         updateBudgetBar(el.fuelKpiBudgetPct, el.fuelKpiBudgetBar, fuelMonthlyAvg, fBudget, 'bg-emerald-500');
 
-        // Chart 1: Fuel Trend (Daily or Monthly toggle, y1 min = 70% of lowest unit price)
+        // Chart 1: Fuel Trend (Stacked Bar by Fuel Type + Unit Price Line, y1 min = 85% of lowest unit price)
         const gran = state.prefs?.fuelGranularity || 'daily';
         document.querySelectorAll('.fuel-gran-btn').forEach(btn => {
           const isAct = btn.getAttribute('data-fuel-granularity') === gran;
@@ -2321,39 +2321,54 @@
         const gridColor = getCssVar('--chart-grid') || '#e2e8f0';
         const sortedChrono = [...withLiters].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-        let trendLabels = [];
-        let trendLiters = [];
-        let trendUnits = [];
+        const agg = {};
+        sortedChrono.forEach(x => {
+          const key = gran === 'monthly' ? (x.date || '').slice(0, 7) : (x.date || '');
+          if (!key) return;
+          const ft = x.fuelType || 'regular';
+          if (!agg[key]) agg[key] = { liters: 0, cost: 0, byType: {} };
+          agg[key].liters += Number(x.fuelLiters);
+          agg[key].cost += Number(x.amount);
+          agg[key].byType[ft] = (agg[key].byType[ft] || 0) + Number(x.fuelLiters);
+        });
 
-        if (gran === 'monthly') {
-          const monthAgg = {};
-          sortedChrono.forEach(x => {
-            const ym = (x.date || '').slice(0, 7);
-            if (!ym) return;
-            if (!monthAgg[ym]) monthAgg[ym] = { liters: 0, cost: 0 };
-            monthAgg[ym].liters += Number(x.fuelLiters);
-            monthAgg[ym].cost += Number(x.amount);
-          });
-          const keys = Object.keys(monthAgg).sort();
-          trendLabels = keys.map(ym => {
-            const [y, m] = ym.split('-');
+        const keys = Object.keys(agg).sort();
+        const trendLabels = keys.map(k => {
+          if (gran === 'monthly') {
+            const [y, m] = k.split('-');
             return `${y}/${Number(m)}月`;
+          }
+          return k.slice(5).replace('-', '/');
+        });
+        const trendUnits = keys.map(k => Number((agg[k].cost / agg[k].liters).toFixed(1)));
+
+        const activeFuelTypes = Object.keys(FUEL_TYPES).filter(ft =>
+          keys.some(k => (agg[k].byType[ft] || 0) > 0)
+        );
+
+        const trendDatasets = activeFuelTypes.map(ft => ({
+          label: FUEL_TYPES[ft].label,
+          data: keys.map(k => Number((agg[k].byType[ft] || 0).toFixed(1))),
+          backgroundColor: FUEL_TYPES[ft].color,
+          borderRadius: 4,
+          stack: 'fuelLiters',
+          yAxisID: 'y',
+          order: 1
+        }));
+
+        if (keys.length > 0) {
+          trendDatasets.push({
+            label: gran === 'monthly' ? '月平均単価 (¥/L)' : '単価 (¥/L)',
+            type: 'line',
+            data: trendUnits,
+            borderColor: '#2563eb',
+            backgroundColor: '#2563eb',
+            borderWidth: 2.5,
+            pointRadius: 4,
+            tension: 0.25,
+            yAxisID: 'y1',
+            order: 0
           });
-          trendLiters = keys.map(k => Number(monthAgg[k].liters.toFixed(1)));
-          trendUnits = keys.map(k => Number((monthAgg[k].cost / monthAgg[k].liters).toFixed(1)));
-        } else {
-          const dayAgg = {};
-          sortedChrono.forEach(x => {
-            const d = x.date || '';
-            if (!d) return;
-            if (!dayAgg[d]) dayAgg[d] = { liters: 0, cost: 0 };
-            dayAgg[d].liters += Number(x.fuelLiters);
-            dayAgg[d].cost += Number(x.amount);
-          });
-          const keys = Object.keys(dayAgg).sort();
-          trendLabels = keys.map(d => d.slice(5).replace('-', '/'));
-          trendLiters = keys.map(k => Number(dayAgg[k].liters.toFixed(1)));
-          trendUnits = keys.map(k => Number((dayAgg[k].cost / dayAgg[k].liters).toFixed(1)));
         }
 
         const minChartUnit = trendUnits.length > 0 ? Math.min(...trendUnits) : 0;
@@ -2366,37 +2381,29 @@
           type: 'bar',
           data: {
             labels: trendLabels,
-            datasets: [
-              {
-                label: gran === 'monthly' ? '月間給油量 (L)' : '給油量 (L)',
-                data: trendLiters,
-                backgroundColor: 'rgba(245, 158, 11, 0.75)',
-                borderRadius: 4,
-                yAxisID: 'y'
-              },
-              {
-                label: gran === 'monthly' ? '月平均単価 (¥/L)' : '単価 (¥/L)',
-                type: 'line',
-                data: trendUnits,
-                borderColor: '#2563eb',
-                backgroundColor: '#2563eb',
-                borderWidth: 2.5,
-                pointRadius: 4,
-                tension: 0.25,
-                yAxisID: 'y1'
-              }
-            ]
+            datasets: trendDatasets
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, color: tickColor } }
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, color: tickColor } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    if (ctx.dataset.yAxisID === 'y1') {
+                      return `${ctx.dataset.label}: ¥${ctx.parsed.y}`;
+                    }
+                    return `${ctx.dataset.label}: ${ctx.parsed.y} L`;
+                  }
+                }
+              }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: tickColor } },
+              x: { stacked: true, grid: { display: false }, ticks: { color: tickColor } },
               y: {
+                stacked: true,
                 position: 'left',
                 beginAtZero: true,
                 grid: { color: gridColor },
