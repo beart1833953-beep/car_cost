@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kurumane-pwa-v4';
+const CACHE_NAME = 'kurumane-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -26,9 +26,27 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  // Cache-first for Google Fonts stylesheets & font files
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
-  // Always fetch manifest fresh from network first
+  // Network-first for same-origin app shell & manifest
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then((res) => {

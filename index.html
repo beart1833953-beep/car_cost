@@ -651,6 +651,12 @@
               <p class="text-sm font-semibold">該当する維持費の記録がありません</p>
               <p class="mt-1 text-xs themed-muted">入力フォームから新しい維持費を記録するか、絞り込み条件を変更してください。</p>
             </div>
+
+            <div id="load-more-wrap" class="hidden border-t themed-border p-3 text-center">
+              <button id="btn-load-more" type="button" class="themed-subtle inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition hover:opacity-80">
+                <span id="load-more-label">さらに表示</span>
+              </button>
+            </div>
           </section>
         </div>
 
@@ -1131,6 +1137,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'kurumane_v1';
+      const PREFS_STORAGE_KEY = 'kurumane_prefs_v1';
       const LEGACY_STORAGE_KEY = 'car_maintenance_dashboard_v1';
 
       const CATEGORIES = {
@@ -1246,35 +1253,61 @@
       }
 
       function loadState() {
+        let baseState = null;
         if (hasLocalStorage) {
           try {
             const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-            if (raw) {
-              const norm = normalizeParsedState(JSON.parse(raw));
-              if (norm) return norm;
+            if (raw) baseState = normalizeParsedState(JSON.parse(raw));
+          } catch (e) {}
+        }
+        if (!baseState) {
+          try {
+            if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+              const raw = window.name.slice(WINDOW_NAME_PREFIX.length);
+              baseState = normalizeParsedState(JSON.parse(raw));
             }
           } catch (e) {}
         }
-        try {
-          if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
-            const raw = window.name.slice(WINDOW_NAME_PREFIX.length);
-            const norm = normalizeParsedState(JSON.parse(raw));
-            if (norm) return norm;
-          }
-        } catch (e) {}
-        return createSampleState();
+        if (!baseState) baseState = createSampleState();
+
+        if (hasLocalStorage) {
+          try {
+            const prefsRaw = localStorage.getItem(PREFS_STORAGE_KEY);
+            if (prefsRaw) {
+              baseState.prefs = Object.assign(baseState.prefs, JSON.parse(prefsRaw));
+            }
+          } catch (e) {}
+        }
+        return baseState;
+      }
+
+      function savePrefs() {
+        if (hasLocalStorage) {
+          try {
+            localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(state.prefs || {}));
+            return;
+          } catch (e) {}
+        }
+        saveState();
       }
 
       function saveState() {
-        const json = JSON.stringify(state);
         if (hasLocalStorage) {
           try {
-            localStorage.setItem(STORAGE_KEY, json);
+            const dataOnly = {
+              budget: state.budget,
+              fuelBudget: state.fuelBudget,
+              vehicles: state.vehicles,
+              expenses: state.expenses,
+              categoryPresets: state.categoryPresets
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataOnly));
+            localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(state.prefs || {}));
             return;
           } catch (e) {}
         }
         try {
-          window.name = WINDOW_NAME_PREFIX + json;
+          window.name = WINDOW_NAME_PREFIX + JSON.stringify(state);
         } catch (e) {}
       }
 
@@ -1284,6 +1317,9 @@
       let fuelTrendChartInstance = null;
       let fuelTypeChartInstance = null;
       let toastTimer = null;
+      let historyLimit = 30;
+      let searchDebounceTimer = null;
+      let resizeDebounceTimer = null;
       let selectedCategories = new Set(Array.isArray(state.prefs?.selectedCategories) ? state.prefs.selectedCategories : []);
 
       const el = {
@@ -1363,6 +1399,9 @@
         mobileExpenseList: document.getElementById('mobile-expense-list'),
         emptyState: document.getElementById('empty-state'),
         tableSummaryText: document.getElementById('table-summary-text'),
+        loadMoreWrap: document.getElementById('load-more-wrap'),
+        btnLoadMore: document.getElementById('btn-load-more'),
+        loadMoreLabel: document.getElementById('load-more-label'),
 
         themeModal: document.getElementById('theme-modal'),
         editModal: document.getElementById('edit-modal'),
@@ -1426,7 +1465,7 @@
         btn.addEventListener('click', () => {
           state.prefs = state.prefs || {};
           state.prefs.fuelGranularity = btn.getAttribute('data-fuel-granularity');
-          saveState();
+          savePrefs();
           renderFuelAnalysis();
         });
       });
@@ -1696,7 +1735,7 @@
       function syncSelectedCategoriesToPrefs() {
         state.prefs = state.prefs || {};
         state.prefs.selectedCategories = [...selectedCategories];
-        saveState();
+        savePrefs();
       }
 
       function renderCategoryFilterOptions() {
@@ -2113,11 +2152,11 @@
           return 0;
         });
 
-        el.tableSummaryText.textContent = `${sorted.length}件を表示中`;
-
         if (sorted.length === 0) {
+          el.tableSummaryText.textContent = '0件を表示中';
           el.tbody.innerHTML = '';
           el.mobileExpenseList.innerHTML = '';
+          el.loadMoreWrap.classList.add('hidden');
           el.emptyState.classList.remove('hidden');
           el.emptyState.classList.add('flex');
           return;
@@ -2126,7 +2165,23 @@
         el.emptyState.classList.add('hidden');
         el.emptyState.classList.remove('flex');
 
-        el.tbody.innerHTML = sorted.map(item => {
+        const visible = sorted.slice(0, historyLimit);
+        const remaining = sorted.length - visible.length;
+        el.tableSummaryText.textContent = remaining > 0
+          ? `${sorted.length}件中 ${visible.length}件を表示`
+          : `${sorted.length}件を表示中`;
+
+        if (remaining > 0) {
+          el.loadMoreWrap.classList.remove('hidden');
+          el.loadMoreLabel.textContent = `さらに表示 (残り${remaining}件)`;
+        } else {
+          el.loadMoreWrap.classList.add('hidden');
+        }
+
+        const svgPencil = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+        const svgTrash = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
+        el.tbody.innerHTML = visible.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
           const memoText = formatMemoWithFuel(item);
           return `
@@ -2142,19 +2197,15 @@
               <td class="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums">${yen(item.amount)}</td>
               <td class="whitespace-nowrap px-4 py-3 text-center">
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" data-action="edit" data-id="${item.id}" class="rounded-lg p-1.5 themed-muted transition hover:text-blue-500" title="編集">
-                    <i data-lucide="pencil" class="h-4 w-4"></i>
-                  </button>
-                  <button type="button" data-action="delete" data-id="${item.id}" class="rounded-lg p-1.5 themed-muted transition hover:text-rose-500" title="削除">
-                    <i data-lucide="trash-2" class="h-4 w-4"></i>
-                  </button>
+                  <button type="button" data-action="edit" data-id="${item.id}" class="rounded-lg p-1.5 themed-muted transition hover:text-blue-500" title="編集">${svgPencil}</button>
+                  <button type="button" data-action="delete" data-id="${item.id}" class="rounded-lg p-1.5 themed-muted transition hover:text-rose-500" title="削除">${svgTrash}</button>
                 </div>
               </td>
             </tr>
           `;
         }).join('');
 
-        el.mobileExpenseList.innerHTML = sorted.map(item => {
+        el.mobileExpenseList.innerHTML = visible.map(item => {
           const cat = CATEGORIES[item.category] || CATEGORIES.other;
           const memoText = formatMemoWithFuel(item);
           return `
@@ -2179,8 +2230,6 @@
             </div>
           `;
         }).join('');
-
-        if (window.lucide) lucide.createIcons();
       }
 
       function renderFuelAnalysis() {
@@ -2664,7 +2713,22 @@
 
         state.expenses.unshift(newEntry);
         saveState();
-        renderAll();
+        populatePeriodSelect();
+        renderLastShortcut();
+        const filteredAfterAdd = getFilteredExpenses();
+        if (!el.pageOverview.classList.contains('hidden')) {
+          renderTable(filteredAfterAdd);
+          renderKPIs(filteredAfterAdd);
+          requestAnimationFrame(() => {
+            renderMonthlyChart(filteredAfterAdd);
+            renderCategoryChart(filteredAfterAdd);
+          });
+        }
+        if (!el.pageFuel.classList.contains('hidden')) {
+          requestAnimationFrame(() => {
+            renderFuelAnalysis();
+          });
+        }
         el.inputAmount.value = '';
         el.inputFuelLiters.value = '';
         el.inputMemo.value = '';
@@ -2707,7 +2771,17 @@
       [el.filterVehicle, el.filterPeriod, el.filterFuelType, el.sortSelect].forEach(ctrl => {
         ctrl.addEventListener('change', renderAll);
       });
-      el.searchInput.addEventListener('input', renderAll);
+      el.searchInput.addEventListener('input', () => {
+        historyLimit = 30;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(renderAll, 180);
+      });
+      if (el.btnLoadMore) {
+        el.btnLoadMore.addEventListener('click', () => {
+          historyLimit += 30;
+          renderTable(getFilteredExpenses());
+        });
+      }
 
       el.filterCategoryBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2742,7 +2816,10 @@
           el.filterCategoryBtn.setAttribute('aria-expanded', 'false');
         }
       });
-      window.addEventListener('resize', applyThemeAndLayout);
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = setTimeout(applyThemeAndLayout, 150);
+      });
 
       el.tbody.addEventListener('click', handleHistoryClick);
       el.mobileExpenseList.addEventListener('click', handleHistoryClick);
@@ -2752,7 +2829,7 @@
         btn.addEventListener('click', () => {
           state.prefs = state.prefs || {};
           state.prefs.desktopPage = btn.getAttribute('data-desktop-page');
-          saveState();
+          savePrefs();
           renderAll();
         });
       });
@@ -2762,7 +2839,7 @@
         btn.addEventListener('click', () => {
           state.prefs = state.prefs || {};
           state.prefs.mobileTab = btn.getAttribute('data-mobile-tab');
-          saveState();
+          savePrefs();
           renderAll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -2780,7 +2857,7 @@
         btn.addEventListener('click', () => {
           state.prefs = state.prefs || {};
           state.prefs.theme = btn.getAttribute('data-pick-theme');
-          saveState();
+          savePrefs();
           renderAll();
           showToast('テーマを変更しました');
         });
@@ -2790,7 +2867,7 @@
         btn.addEventListener('click', () => {
           state.prefs = state.prefs || {};
           state.prefs.layout = btn.getAttribute('data-pick-layout');
-          saveState();
+          savePrefs();
           applyThemeAndLayout();
           showToast('レイアウトを変更しました');
         });
