@@ -1863,6 +1863,7 @@
         const now = new Date();
         const curYear = now.getFullYear();
         const curMonth = now.getMonth();
+        const todayEnd = new Date(curYear, curMonth, now.getDate(), 23, 59, 59, 999);
         const threeMonthsAgo = new Date(curYear, curMonth - 2, 1);
 
         return items.filter(item => {
@@ -1878,11 +1879,11 @@
               const d = new Date(item.date + 'T00:00:00');
               if (isNaN(d.getTime())) return false;
               if (pFilter === 'thisMonth') {
-                if (d.getFullYear() !== curYear || d.getMonth() !== curMonth) return false;
+                if (d.getFullYear() !== curYear || d.getMonth() !== curMonth || d > todayEnd) return false;
               } else if (pFilter === 'last3Months') {
-                if (d < threeMonthsAgo) return false;
+                if (d < threeMonthsAgo || d > todayEnd) return false;
               } else if (pFilter === 'thisYear') {
-                if (d.getFullYear() !== curYear) return false;
+                if (d.getFullYear() !== curYear || d > todayEnd) return false;
               }
             }
           }
@@ -1923,22 +1924,29 @@
           (pct > 100 ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : normalColorClass);
       }
 
+      function isSameDayComparisonPeriod() {
+        const p = el.filterPeriod.value;
+        return p === 'thisMonth' || p === 'last3Months' || p === 'thisYear';
+      }
+
       function renderYoYBadge(targetEl, curVal, prevVal, prevItems, formatDiffFn) {
         if (!targetEl) return;
+        const sameDay = isSameDayComparisonPeriod();
+        const sameDayNote = sameDay ? ' · 同日まで' : '';
         if (prevItems === null) {
           targetEl.textContent = '前年同期間比: 年・月指定で表示';
           targetEl.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
           return;
         }
         if (prevItems.length === 0 || !(prevVal > 0) || !(curVal >= 0)) {
-          targetEl.textContent = '前年同期間比: 前年データなし';
+          targetEl.textContent = sameDay ? '前年同期間比: 前年同日までデータなし' : '前年同期間比: 前年データなし';
           targetEl.className = 'mt-1 text-[11px] font-medium leading-snug tabular-nums themed-muted';
           return;
         }
         const diffPct = ((curVal - prevVal) / prevVal) * 100;
         const pctSign = diffPct > 0 ? '+' : '';
         const diffText = formatDiffFn(curVal - prevVal);
-        targetEl.innerHTML = `<div>前年同期間比: ${diffText}</div><div class="text-[10px] opacity-90">(${pctSign}${diffPct.toFixed(1)}%)</div>`;
+        targetEl.innerHTML = `<div>前年同期間比: ${diffText}</div><div class="text-[10px] opacity-90">(${pctSign}${diffPct.toFixed(1)}%)${sameDayNote}</div>`;
         if (diffPct < 0) {
           targetEl.className = 'mt-1.5 inline-block rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-bold leading-snug tabular-nums text-emerald-500';
         } else if (diffPct > 0) {
@@ -1958,6 +1966,8 @@
         const now = new Date();
         const curYear = now.getFullYear();
         const curMonth = now.getMonth();
+        const prevMaxDay = Math.min(now.getDate(), new Date(curYear - 1, curMonth + 1, 0).getDate());
+        const prevSameDayEnd = new Date(curYear - 1, curMonth, prevMaxDay, 23, 59, 59, 999);
 
         return state.expenses.filter(item => {
           if (vFilter !== 'all' && item.vehicleId !== vFilter) return false;
@@ -1975,13 +1985,12 @@
             const d = new Date(item.date + 'T00:00:00');
             if (isNaN(d.getTime())) return false;
             if (pFilter === 'thisMonth') {
-              if (d.getFullYear() !== curYear - 1 || d.getMonth() !== curMonth) return false;
+              if (d.getFullYear() !== curYear - 1 || d.getMonth() !== curMonth || d > prevSameDayEnd) return false;
             } else if (pFilter === 'last3Months') {
               const prevStart = new Date(curYear - 1, curMonth - 2, 1);
-              const prevEnd = new Date(curYear - 1, curMonth + 1, 0, 23, 59, 59);
-              if (d < prevStart || d > prevEnd) return false;
+              if (d < prevStart || d > prevSameDayEnd) return false;
             } else if (pFilter === 'thisYear') {
-              if (d.getFullYear() !== curYear - 1) return false;
+              if (d.getFullYear() !== curYear - 1 || d > prevSameDayEnd) return false;
             }
           }
 
